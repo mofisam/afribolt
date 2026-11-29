@@ -43,6 +43,7 @@ $icons = [
   'reports' => '<path d="M18 20V10M12 20V4M6 20v-6"/>',
   'gateways' => '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
   'audit-logs' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  'email-templates' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
   'email-logs' => '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/>',
   'settings' => '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   'reviews' => '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
@@ -66,7 +67,7 @@ $groups = [
   'People'   => [['students', 'Students', ['admin', 'finance_manager', 'content_manager']], ['enrolments', 'Enrolments', ['admin', 'finance_manager']],
                  ['learners', 'Self-paced learners', ['admin', 'finance_manager']], ['career-launch', 'Career Launch', ['admin', 'finance_manager']], ['instructors', 'Instructors', ['admin']]],
   'Money'    => [['payments', 'Payments', ['admin', 'finance_manager']], ['reports', 'Reports', ['admin', 'finance_manager']], ['gateways', 'Gateways', ['finance_manager']]],
-  'System'   => [['audit-logs', 'Audit log', ['admin']], ['email-logs', 'Email log', ['admin']], ['settings', 'Settings', ['admin']], ['admin-users', 'Admin users', []]],
+  'System'   => [['audit-logs', 'Audit log', ['admin']], ['email-logs', 'Email log', ['admin']], ['email-templates', 'Email templates', ['admin']], ['settings', 'Settings', ['admin']], ['admin-users', 'Admin users', []]],
 ];
 $current = explode('/', trim(substr(Request::capture()->path(), strlen('/admin')), '/'))[0];
 if (in_array($current, ['lessons', 'sections', 'resources', 'questions'], true)) { $current = 'courses'; }

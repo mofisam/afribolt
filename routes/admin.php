@@ -174,6 +174,12 @@ $router->group(['prefix' => '/admin', 'middleware' => [AdminAuth::class]], funct
     $r->get('/audit-logs', [A\AuditLogController::class, 'index']);
     $r->get('/email-logs', [A\EmailLogController::class, 'index']);
     $r->post('/email-logs/test', [A\EmailLogController::class, 'test']);
+    $r->get('/email-templates', [A\EmailTemplateController::class, 'index']);
+    $r->get('/email-templates/{code}', [A\EmailTemplateController::class, 'edit']);
+    $r->post('/email-templates/{code}', [A\EmailTemplateController::class, 'save']);
+    $r->post('/email-templates/{code}/preview', [A\EmailTemplateController::class, 'preview']);
+    $r->post('/email-templates/{code}/test', [A\EmailTemplateController::class, 'test']);
+    $r->post('/email-templates/{code}/reset', [A\EmailTemplateController::class, 'reset']);
     $r->post('/email-logs/{id}/resend', [A\EmailLogController::class, 'resend']);
     $r->post('/email-logs/{id}/retry', [A\EmailLogController::class, 'retry']);
 

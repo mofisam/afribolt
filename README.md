@@ -189,3 +189,7 @@ All emails share `app/Views/layouts/email.php`. Templates in `app/Views/emails/`
 ## Admin tables: more-options menu and Delete
 
 Admin tables show the main action(s) as buttons and put the rest behind a three-dots menu. Every delete checks that nothing still depends on the record and explains what to do instead when it cannot be removed (for example: archive a course that has learners, cancel a class that has attendance, suspend a student who has payments). Payments, enrolments, learner access and audit logs are never deletable, because they are your financial records.
+
+## Editing the welcome email
+
+Admin > System > Email templates > Welcome email. Write the subject, heading, message and an optional button; use placeholders like `{first_name}` and `{courses_link}`. You can preview it, send yourself a test, or reset to the default wording. No database migration is needed (wording is stored in platform settings).

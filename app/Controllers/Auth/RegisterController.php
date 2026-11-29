@@ -44,7 +44,7 @@ class RegisterController extends Controller
             EmailVerificationToken::create(['user_id' => $id, 'token_hash' => hash('sha256', $raw), 'expires_at' => gmdate('Y-m-d H:i:s', time() + 86400)]);
             (new MailService())->queue($id, $email, 'verify-email', 'Verify your email', ['name' => $data['first_name'], 'link' => url('/verify-email/' . $raw)]);
         }
-        (new MailService())->queue($id, $email, 'welcome', 'Welcome to AfriBolt', ['name' => $data['first_name']]);
+        (new MailService())->queue($id, $email, 'welcome', \App\Services\EmailTemplateService::subject('welcome', $data), ['name' => $data['first_name'], 'lastName' => $data['last_name'] ?? '']);
 
         Auth::login('student', $id);
         Session::flash('success', $needsVerify ? 'Account created. Please check your email to verify it.' : 'Welcome aboard!');
