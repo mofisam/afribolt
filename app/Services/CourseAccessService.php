@@ -31,6 +31,10 @@ class CourseAccessService
             $id = CourseAccess::create(['user_id' => $userId, 'course_id' => $courseId, 'source' => $source, 'status' => 'active',
                 'amount_paid' => $paid, 'currency' => $currency, 'enrolled_at' => utc_now()]);
         }
+        if ($source === 'free') { // free self-paced learners may win one of the course's free-certificate places
+            $c = Course::find($courseId);
+            if ($c) { (new CertificateService())->claimFreeSlot($id, $c); }
+        }
         CourseCatalogService::refresh($courseId);
         return $id;
     }
@@ -58,8 +62,13 @@ class CourseAccessService
         }
         $price = Course::priceNow($course);
         if ($price <= 0) {
-            $this->grant((int) $student['id'], (int) $course['id'], 'free');
-            (new NotificationService())->toStudent((int) $student['id'], 'course_access', 'You\'re enrolled', "You can start {$course['title']} now.", 'course', (int) $course['id'], '/learn/' . $course['slug']);
+            $accessId = $this->grant((int) $student['id'], (int) $course['id'], 'free');
+            $msg = "You can start {$course['title']} now.";
+            if ((int) $course['has_certificate'] && (float) ($course['certificate_price'] ?? 0) > 0) {
+                $due = CertificateService::amountDue(CourseAccess::find($accessId), $course);
+                $msg .= $due > 0 ? ' Learning is free. The certificate is ' . CertificateService::label($due, $course['price_currency'] ?? 'NGN') . ', paid after you finish.' : ' You secured a FREE certificate for this course.';
+            }
+            (new NotificationService())->toStudent((int) $student['id'], 'course_access', 'You\'re enrolled', $msg, 'course', (int) $course['id'], '/learn/' . $course['slug']);
             return ['type' => 'free'];
         }
         $row = Database::one('SELECT * FROM course_access WHERE user_id = ? AND course_id = ?', [(int) $student['id'], (int) $course['id']]);

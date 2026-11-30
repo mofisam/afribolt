@@ -55,6 +55,21 @@ class PaymentService
         return $init['authorization_url'];
     }
 
+    /** Start checkout for a course certificate (the learner finished the course but is not on a free place). */
+    public function initiateCertificate(array $access, array $course, array $student, float $amount): string
+    {
+        $gw = PaymentGateway::findBy('provider_code', $this->gateway->code());
+        if ($gw && !(int) $gw['is_enabled']) { throw new \RuntimeException('Payments are currently disabled.'); }
+        if ($amount <= 0) { throw new \RuntimeException('Nothing to pay.'); }
+        $ref = 'PAY-' . strtoupper(bin2hex(random_bytes(8)));
+        Payment::create([
+            'enrolment_id' => null, 'course_access_id' => (int) $access['id'], 'gateway_id' => $gw['id'] ?? null,
+            'payment_type' => 'certificate', 'internal_reference' => $ref, 'provider_reference' => $ref,
+            'amount' => $amount, 'currency' => $course['price_currency'], 'status' => 'initiated',
+        ]);
+        return $this->gateway->initialize($student['email'], $amount, $course['price_currency'], $ref, url('/student/payments/callback'))['authorization_url'];
+    }
+
     /** Start Paystack checkout for Career Launch. The amount is the price at this moment (see CareerLaunchPricing). */
     public function initiateCareerLaunch(array $registration, array $student, float $amount): string
     {
@@ -112,6 +127,10 @@ class PaymentService
                 'provider_transaction_id' => $result['transaction_id'], 'provider_response' => json_encode($result['raw']),
             ]);
 
+            if (($payment['payment_type'] ?? '') === 'certificate') { // certificate fee: issue the certificate
+                (new CertificateService())->onPaid((int) $payment['course_access_id'], $payment);
+                return ['ok' => true, 'message' => 'Payment confirmed.'];
+            }
             if (!empty($payment['career_launch_id'])) { // Career Launch
                 CareerLaunchService::markPaid((int) $payment['career_launch_id'], $payment);
                 return ['ok' => true, 'message' => 'Payment confirmed.'];
@@ -166,6 +185,13 @@ class PaymentService
                 'refunded_amount' => $refunded,
                 'status' => $refunded >= (float) $p['amount'] ? 'refunded' : 'partially_refunded',
             ]);
+            if (($p['payment_type'] ?? '') === 'certificate') { // certificate fee: a full refund takes the certificate back
+                if ($refunded >= (float) $p['amount']) {
+                    Database::execute('UPDATE course_access SET certificate_code = NULL, certificate_paid_at = NULL WHERE id = ?', [(int) $p['course_access_id']]);
+                }
+                AuditService::log('payment.refund_recorded', 'payment', $paymentId, ['refunded_amount' => $p['refunded_amount']], ['refunded_amount' => $refunded, 'note' => $note]);
+                return ['ok' => true, 'message' => 'Refund recorded.'];
+            }
             if (!empty($p['career_launch_id'])) { // Career Launch: a full refund cancels the registration
                 if ($refunded >= (float) $p['amount']) {
                     Database::execute("UPDATE career_launch_registrations SET status = 'cancelled' WHERE id = ?", [(int) $p['career_launch_id']]);

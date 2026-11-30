@@ -47,6 +47,10 @@ class PaymentController extends Controller
             Session::flash($result['ok'] ? 'success' : 'error', $result['ok'] ? 'Payment confirmed. Stage 2 is now unlocked. Welcome to Career Launch!' : $result['message']);
             $this->redirect('/student/dashboard');
         }
+        if ($course && ($payment['payment_type'] ?? '') === 'certificate') {
+            Session::flash($result['ok'] ? 'success' : 'error', $result['ok'] ? 'Payment confirmed. Your certificate is ready. Press Certificate on your course.' : $result['message']);
+            $this->redirect('/student/learning');
+        }
         if ($course) {
             Session::flash($result['ok'] ? 'success' : 'error', $result['ok'] ? 'Payment confirmed. Enjoy the course!' : $result['message']);
             $this->redirect($result['ok'] ? '/learn/' . $course['slug'] : '/courses/' . $course['slug']);

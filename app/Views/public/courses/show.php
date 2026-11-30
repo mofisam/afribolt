@@ -57,7 +57,12 @@ $lessonCount = (int) $course['lessons_count'];
             <li>&#9776; <?= $lessonCount ?> lesson<?= $lessonCount == 1 ? '' : 's' ?></li>
             <?php if ($resourceCount): ?><li>&#8681; <?= (int) $resourceCount ?> downloadable resource<?= $resourceCount == 1 ? '' : 's' ?></li><?php endif; ?>
             <li>&#8734; Full lifetime access</li><li>&#128241; Learn on phone, tablet or computer</li>
-            <?php if ($course['has_certificate']): ?><li>&#127942; Certificate of completion</li><?php endif; ?>
+            <?php if ($course['has_certificate']):
+              $cslots = \App\Services\CertificateService::slots($course); $cprice = (float) ($course['certificate_price'] ?? 0); ?>
+              <li>&#127942; Certificate of completion<?php if ($cprice > 0): ?>
+                <br><span class="text-sm text-slate-600"><?php if ($cslots['free'] > 0 && $cslots['left'] > 0): ?><strong><?= (int) $cslots['left'] ?> of <?= (int) $cslots['free'] ?> free places left.</strong> After that it costs <?= e(\App\Services\CertificateService::label($cprice, $course['price_currency'] ?? 'NGN')) ?>, paid after you finish. Learning itself is free.
+                  <?php else: ?>Learning is free. The certificate costs <?= e(\App\Services\CertificateService::label($cprice, $course['price_currency'] ?? 'NGN')) ?>, paid after you finish.<?php endif; ?></span><?php endif; ?></li>
+            <?php endif; ?>
           </ul>
         <?php endif; ?>
         <?php if ($cohorts || $course['delivery_mode'] === 'live'): ?>

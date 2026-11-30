@@ -80,6 +80,13 @@ $router->group(['prefix' => '/admin', 'middleware' => [AdminAuth::class]], funct
     $r->post('/employers/{id}/delete', [A\EmployerController::class, 'delete']);
     $r->post('/email-logs/{id}/delete', [A\EmailLogController::class, 'delete']);
 
+    // Enquiries (contact-form messages)
+    $r->get('/enquiries', [A\EnquiryController::class, 'index']);
+    $r->get('/enquiries/{id}', [A\EnquiryController::class, 'show']);
+    $r->get('/enquiries/{id}/attachment', [A\EnquiryController::class, 'attachment']);
+    $r->post('/enquiries/{id}/status', [A\EnquiryController::class, 'status']);
+    $r->post('/enquiries/{id}/delete', [A\EnquiryController::class, 'delete']);
+
     // Employers (company accounts that post jobs)
     $r->get('/employers', [A\EmployerController::class, 'index']);
     $r->post('/employers/settings', [A\EmployerController::class, 'settings']);

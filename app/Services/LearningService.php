@@ -75,25 +75,33 @@ class LearningService
         else { LessonProgress::create(['user_id' => $userId, 'course_id' => (int) $course['id'], 'lesson_id' => (int) $lesson['id'], 'completed_at' => $done ? utc_now() : null]); }
 
         $sum = $this->summary($userId, (int) $course['id']);
-        $cert = null;
-        if ($done && $sum['percent'] >= 100) { $cert = $this->completeCourse($userId, $course); }
-        return ['ok' => true, 'summary' => $sum, 'certificate' => $cert];
+        $cert = null; $due = 0.0;
+        if ($done && $sum['percent'] >= 100) { [$cert, $due] = $this->completeCourse($userId, $course); }
+        return ['ok' => true, 'summary' => $sum, 'certificate' => $cert,
+            'certificate_due' => $due > 0 ? ['amount' => $due, 'label' => CertificateService::label($due, $course['price_currency'] ?? 'NGN')] : null];
     }
 
-    private function completeCourse(int $userId, array $course): ?string
+    /**
+     * Course finished. Issues the certificate unless it still has to be paid for, and (the first time only)
+     * notifies the student and emails them the certificate link, or the link to pay for it.
+     * @return array{0: ?string, 1: float} certificate code (or null) and the amount still due
+     */
+    private function completeCourse(int $userId, array $course): array
     {
         $row = Database::one('SELECT * FROM course_access WHERE user_id = ? AND course_id = ?', [$userId, (int) $course['id']]);
-        if (!$row) { return null; }
+        if (!$row) { return [null, 0.0]; }
+        $due = CertificateService::amountDue($row, $course);
+        $first = !$row['completed_at'];
         $data = [];
-        if (!$row['completed_at']) { $data['completed_at'] = utc_now(); }
-        if ((int) $course['has_certificate'] && !$row['certificate_code']) { $data['certificate_code'] = 'AFB-C-' . strtoupper(bin2hex(random_bytes(5))); }
-        if ($data) {
-            CourseAccess::update((int) $row['id'], $data);
-            if (isset($data['completed_at'])) {
-                (new NotificationService())->toStudent($userId, 'course_completed', 'Course completed', "Congratulations! You completed {$course['title']}.", 'course', (int) $course['id'], '/student/learning');
-            }
+        if ($first) { $data['completed_at'] = utc_now(); }
+        if ((int) $course['has_certificate'] && !$row['certificate_code'] && $due <= 0) { $data['certificate_code'] = CertificateService::newCode(); }
+        if ($data) { CourseAccess::update((int) $row['id'], $data); }
+        $code = $data['certificate_code'] ?? $row['certificate_code'];
+        if ($first) {
+            (new NotificationService())->toStudent($userId, 'course_completed', 'Course completed', "Congratulations! You completed {$course['title']}.", 'course', (int) $course['id'], '/student/learning', false);
+            (new CertificateService())->sendCompletionEmail($userId, $course, $code, $due);
         }
-        return $data['certificate_code'] ?? $row['certificate_code'];
+        return [$code, $due];
     }
 
     public function savePosition(int $userId, int $courseId, int $lessonId, int $seconds): void
@@ -137,6 +145,6 @@ class LearningService
 
         $passed = $score >= self::PASS_MARK;
         $sum = $passed ? $this->setComplete($userId, $course, $lesson, true) : null;
-        return ['score' => $score, 'correct' => $correct, 'total' => $total, 'passed' => $passed, 'results' => $results, 'summary' => $sum['summary'] ?? $this->summary($userId, (int) $course['id']), 'certificate' => $sum['certificate'] ?? null];
+        return ['score' => $score, 'correct' => $correct, 'total' => $total, 'passed' => $passed, 'results' => $results, 'summary' => $sum['summary'] ?? $this->summary($userId, (int) $course['id']), 'certificate' => $sum['certificate'] ?? null, 'certificate_due' => $sum['certificate_due'] ?? null];
     }
 }

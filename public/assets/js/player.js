@@ -1,6 +1,19 @@
 // Lesson player: tabs, mark complete, auto-complete on video end, resume position, quizzes, progress UI.
 (() => {
   const root = document.getElementById('player');
+  // Show the right banner when the course is finished: the certificate link, or a pay button if a fee is due.
+  const showCertificate = (r, done) => {
+    const box = document.getElementById('cert-banner'), pay = document.getElementById('cert-pay-banner');
+    const complete = done && (!r.summary || r.summary.percent >= 100);
+    if (box) {
+      if (r.certificate && complete) { box.hidden = false; box.querySelector('a').href = root.dataset.certBase + r.certificate; }
+      else if (r.summary && r.summary.percent < 100) { box.hidden = true; }
+    }
+    if (pay) {
+      if (!r.certificate && r.certificate_due && complete) { const l = document.getElementById('cert-due-label'); if (l) l.textContent = r.certificate_due.label; pay.hidden = false; }
+      else { pay.hidden = true; }
+    }
+  };
   if (!root) return;
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const base = root.dataset.base;                       // /learn/{slug}/{lessonId}
@@ -30,11 +43,7 @@
     const r = await post('/complete', { done: value ? '1' : '0' });
     if (!r.ok) { if (msg) msg.textContent = r.message || 'Could not save. Try again.'; return false; }
     done = value; render(); markRow(done); setSummary(r.summary);
-    const box = document.getElementById('cert-banner');
-    if (box) {
-      if (r.certificate && done && (!r.summary || r.summary.percent >= 100)) { box.hidden = false; box.querySelector('a').href = root.dataset.certBase + r.certificate; }
-      else if (r.summary && r.summary.percent < 100) { box.hidden = true; }
-    }
+    showCertificate(r, done);
     if (done && advance && nextUrl) { location.href = nextUrl; }
     return true;
   };
@@ -81,7 +90,7 @@
       });
       out.textContent = 'You scored ' + r.score + '% (' + r.correct + ' of ' + r.total + '). ' + (r.passed ? 'Passed! Lesson complete.' : 'You need ' + root.dataset.pass + '% to pass. Review the answers and try again.');
       out.className = 'mt-4 font-bold ' + (r.passed ? 'text-green-700' : 'text-red-700');
-      if (r.passed) { done = true; render(); markRow(true); setSummary(r.summary); if (r.certificate) { const b = document.getElementById('cert-banner'); if (b) { b.hidden = false; b.querySelector('a').href = root.dataset.certBase + r.certificate; } } }
+      if (r.passed) { done = true; render(); markRow(true); setSummary(r.summary); showCertificate(r, true); }
     });
   }
 })();

@@ -31,7 +31,8 @@ $count = fn(callable $f) => count(array_filter($courses, $f));
           <p class="text-sm text-slate-600 mt-1"><?= (int) $p['percent'] ?>% complete &middot; <?= (int) $p['done'] ?> of <?= (int) $p['total'] ?> lessons</p>
           <div class="mt-3 flex flex-wrap gap-2">
             <a class="btn btn-primary !py-1.5 !px-3 text-sm" href="<?= e(url('/learn/' . $c['slug'])) ?>"><?= $p['percent'] >= 100 ? 'Review course' : ($p['done'] ? 'Continue' : 'Start course') ?></a>
-            <?php if ($c['certificate_code']): ?><a class="btn btn-ghost !py-1.5 !px-3 text-sm" target="_blank" rel="noopener" href="<?= e(url('/certificate/' . $c['certificate_code'])) ?>">Certificate</a><?php endif; ?></div></div>
+            <?php if ($c['certificate_code']): ?><a class="btn btn-ghost !py-1.5 !px-3 text-sm" target="_blank" rel="noopener" href="<?= e(url('/certificate/' . $c['certificate_code'])) ?>">Certificate</a><?php endif; ?>
+            <?php if (($c['cert_due'] ?? 0) > 0): ?><form method="post" action="<?= e(url('/learn/' . $c['slug'] . '/certificate/pay')) ?>"><?= csrf_field() ?><button class="btn btn-accent !py-1.5 !px-3 text-sm" type="submit">Get certificate (<?= e($c['cert_due_label']) ?>)</button></form><?php endif; ?></div></div>
       </div>
     </article>
   <?php endforeach; ?>

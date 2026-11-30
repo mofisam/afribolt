@@ -3,7 +3,7 @@ namespace App\Controllers\Student;
 
 use App\Core\{Auth, Controller, Database, Response, Session};
 use App\Models\{Course, CourseReview, Lesson};
-use App\Services\{AuditService, CourseAccessService, CourseCatalogService, LearningService, VideoService};
+use App\Services\{AuditService, CertificateService, CourseAccessService, CourseCatalogService, LearningService, PaymentService, VideoService};
 
 class LearningController extends Controller
 {
@@ -36,13 +36,19 @@ class LearningController extends Controller
     {
         $uid = (int) Auth::id('student');
         $courses = Database::all(
-            "SELECT c.*, CONCAT(i.first_name, ' ', i.last_name) AS instructor_name, ca.last_accessed_at, ca.completed_at, ca.certificate_code
+            "SELECT c.*, CONCAT(i.first_name, ' ', i.last_name) AS instructor_name, ca.last_accessed_at, ca.completed_at, ca.certificate_code, ca.source AS access_source, ca.certificate_free, ca.certificate_paid_at, ca.created_at AS access_created_at
              FROM courses c LEFT JOIN instructors i ON i.id = c.instructor_id
              LEFT JOIN course_access ca ON ca.course_id = c.id AND ca.user_id = ? AND ca.status = 'active'
              WHERE c.deleted_at IS NULL AND c.status IN ('published','archived') AND (ca.id IS NOT NULL OR (c.lessons_count > 0 AND c.cohort_includes_access = 1 AND EXISTS
                 (SELECT 1 FROM enrolments e JOIN cohorts h ON h.id = e.cohort_id WHERE e.student_id = ? AND h.course_id = c.id AND e.status IN ('confirmed','completed'))))
              ORDER BY COALESCE(ca.last_accessed_at, c.updated_at) DESC", [$uid, $uid]);
-        foreach ($courses as &$c) { $c['progress'] = $this->learning->summary($uid, (int) $c['id']); }
+        foreach ($courses as &$c) {
+            $c['progress'] = $this->learning->summary($uid, (int) $c['id']);
+            // finished the course but the certificate still has to be paid for?
+            $c['cert_due'] = ($c['completed_at'] && !$c['certificate_code'])
+                ? CertificateService::amountDue(['source' => $c['access_source'], 'certificate_free' => $c['certificate_free'], 'certificate_paid_at' => $c['certificate_paid_at'], 'created_at' => $c['access_created_at']], $c) : 0.0;
+            $c['cert_due_label'] = $c['cert_due'] > 0 ? CertificateService::label($c['cert_due'], $c['price_currency'] ?? 'NGN') : '';
+        }
         unset($c);
         $this->view('student/learning', ['title' => 'My learning', 'courses' => $courses, 'tab' => (string) $this->request->query('tab', 'all')], 'student');
     }
@@ -89,7 +95,8 @@ class LearningController extends Controller
         $this->learning->touch($uid, (int) $course['id'], (int) $lesson['id']);
         $progress = $this->learning->progressMap($uid, (int) $course['id']);
         $video = ($lesson['lesson_type'] === 'video' && $lesson['video_url']) ? VideoService::parse($lesson['video_url']) : null;
-        $access = Database::one('SELECT certificate_code, completed_at FROM course_access WHERE user_id = ? AND course_id = ?', [$uid, (int) $course['id']]);
+        $access = Database::one('SELECT certificate_code, completed_at, source, certificate_free, certificate_paid_at, created_at FROM course_access WHERE user_id = ? AND course_id = ?', [$uid, (int) $course['id']]);
+        $certDue = ($access && !$access['certificate_code']) ? CertificateService::amountDue($access, $course) : 0.0;
         $review = Database::one('SELECT * FROM course_reviews WHERE course_id = ? AND user_id = ?', [(int) $course['id'], $uid]);
 
         $this->view('student/player', [
@@ -99,8 +106,23 @@ class LearningController extends Controller
             'resources' => Database::all('SELECT * FROM lesson_resources WHERE lesson_id = ? ORDER BY id', [(int) $lesson['id']]),
             'quiz' => $lesson['lesson_type'] === 'quiz' ? $this->learning->quizForDisplay((int) $lesson['id']) : [],
             'certificate' => $access['certificate_code'] ?? null, 'review' => $review,
+            'certDue' => $certDue, 'certDueLabel' => $certDue > 0 ? CertificateService::label($certDue, $course['price_currency'] ?? 'NGN') : '',
             'passMark' => LearningService::PASS_MARK,
         ], null);
+    }
+
+    /** Pay for the certificate of a finished course (POST). Sends the student to Paystack. */
+    public function payCertificate(string $slug): void
+    {
+        [$course] = $this->load($slug);
+        $uid = (int) Auth::id('student');
+        $access = Database::one('SELECT * FROM course_access WHERE user_id = ? AND course_id = ?', [$uid, (int) $course['id']]);
+        $due = $access ? CertificateService::amountDue($access, $course) : 0.0;
+        if (!$access || !$access['completed_at']) { Session::flash('error', 'Finish the course first, then you can get your certificate.'); $this->redirect('/learn/' . $course['slug']); }
+        if ($due <= 0) { Session::flash('success', 'There is nothing to pay for this certificate.'); $this->redirect('/student/learning'); }
+        if ((string) config('payment.paystack.secret_key') === '') { Session::flash('error', 'Online payment is not switched on yet. Please contact us.'); $this->redirect('/student/learning'); }
+        try { $this->redirect((new PaymentService())->initiateCertificate($access, $course, Auth::user('student'), $due)); }
+        catch (\RuntimeException $e) { error_log('Certificate payment start failed: ' . $e->getMessage()); Session::flash('error', 'We could not start the payment. Please try again shortly.'); $this->redirect('/student/learning'); }
     }
 
     // ---------- JSON actions ----------

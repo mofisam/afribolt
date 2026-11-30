@@ -18,6 +18,7 @@ Built from the project requirements doc and `live_online_educational_platform_sc
    mysql -u root -p < database/migrations/008_career_launch_payment_link.sql
    mysql -u root -p < database/migrations/009_career_launch_paystack_email_notifications.sql
    mysql -u root -p < database/migrations/010_employers.sql
+   mysql -u root -p < database/migrations/011_certificates_reminders_contact_files.sql
    ```
 2. **Config**: `cp .env.example .env`, then set `DB_*`, `APP_URL`, and `SEED_ADMIN_PASSWORD`.
 3. **Seed**
@@ -65,6 +66,7 @@ Built from the project requirements doc and `live_online_educational_platform_sc
 */10 * * * *  php /path/to/cron/session_reminders.php
 */15 * * * *  php /path/to/cron/expire_pending_payments.php
 */15 * * * *  php /path/to/cron/update_cohort_statuses.php
+0 * * * *     php /path/to/cron/learning_reminders.php
 ```
 Set `APP_URL` so links inside emails are correct when sent from cron.
 
@@ -193,3 +195,10 @@ Admin tables show the main action(s) as buttons and put the rest behind a three-
 ## Editing the welcome email
 
 Admin > System > Email templates > Welcome email. Write the subject, heading, message and an optional button; use placeholders like `{first_name}` and `{courses_link}`. You can preview it, send yourself a test, or reset to the default wording. No database migration is needed (wording is stored in platform settings).
+
+## Certificate fee with free places, reminders, contact files
+
+- **Certificate fee**: Admin > Courses > Edit has *Certificate fee* and *Free certificates for the first ... learners*. Free places are claimed when someone enrols in the free self-paced route. Learners without a place finish the course for free and pay for the certificate (Paystack) from My learning or the lesson page. Learners who bought the course, joined a live cohort, or were granted access always get the certificate included, and so does anyone who enrolled before the fee was set. A fee of 0 keeps certificates free for everyone.
+- **Completion email**: sent the first time a learner finishes a course, with the certificate link (or the link to pay for it).
+- **"Pick up where you left off" email**: `cron/learning_reminders.php` (run hourly) emails learners who have not opened a course for 2 days, once per quiet stretch, never for finished courses or people quiet for over 30 days, and it respects the profile switch for emails.
+- **Contact form attachment**: visitors can attach a PDF, Word (.docx), JPG or PNG up to 5 MB. Staff read messages and download files at Admin > People > Enquiries. Make sure PHP's `upload_max_filesize` and `post_max_size` allow at least 5 MB.

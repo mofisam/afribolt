@@ -15,7 +15,7 @@ class CourseController extends BaseAdminController
         'default_duration_weeks' => 'integer', 'course_level' => 'required|in:beginner,intermediate,advanced,all_levels',
         'status' => 'required|in:draft,published,archived',
         'delivery_mode' => 'required|in:live,self_paced,both', 'instructor_id' => 'integer', 'price' => 'numeric', 'price_currency' => 'required|min:3|max:3',
-        'promo_price' => 'numeric', 'promo_ends_at' => 'date', 'preview_video_url' => 'url', 'language' => 'max:40',
+        'promo_price' => 'numeric', 'promo_ends_at' => 'date', 'certificate_price' => 'numeric', 'certificate_free_slots' => 'integer', 'preview_video_url' => 'url', 'language' => 'max:40',
     ];
 
     private function categoryOptions(): array
@@ -56,6 +56,8 @@ class CourseController extends BaseAdminController
             ['name' => 'promo_ends_at', 'label' => 'Sale ends (optional)', 'type' => 'datetime', 'half' => true, 'help' => 'Times are in ' . $this->defaultTz() . '. Shows a countdown on the course page.'],
             ['name' => 'preview_video_url', 'label' => 'Promo video link (optional)', 'type' => 'url', 'help' => 'YouTube, Vimeo or a direct .mp4 link. Shown on the course page.'],
             ['name' => 'has_certificate', 'label' => 'Issue a certificate of completion', 'type' => 'checkbox', 'default' => 1],
+            ['name' => 'certificate_price', 'label' => 'Certificate fee (optional)', 'type' => 'number', 'step' => '0.01', 'min' => 0, 'half' => true, 'default' => '0', 'help' => '0 = the certificate is free for everyone. Otherwise learners on the free route pay this after they finish. Anyone who bought the course or joined a live cohort still gets it included.'],
+            ['name' => 'certificate_free_slots', 'label' => 'Free certificates for the first ... learners', 'type' => 'number', 'step' => '1', 'min' => 0, 'half' => true, 'default' => '0', 'help' => 'The first this many learners to enrol get the certificate free. Later learners pay the fee. Only used when a certificate fee is set.'],
             ['name' => 'cohort_includes_access', 'label' => 'Live cohort students also get the on-demand lessons', 'type' => 'checkbox', 'default' => 1],
             ['type' => 'heading', 'label' => 'Listing'],
             ['name' => 'thumbnail', 'label' => 'Thumbnail image', 'type' => 'file', 'help' => 'JPG, PNG or WebP, up to 2 MB.'],
@@ -119,9 +121,11 @@ class CourseController extends BaseAdminController
     {
         $tz = $this->defaultTz();
         $price = round((float) ($d['price'] ?? 0), 2);
+        $certPrice = round((float) ($d['certificate_price'] ?? 0), 2);
         $promo = $d['promo_price'] !== null ? round((float) $d['promo_price'], 2) : null;
         $errors = [];
         if ($price < 0) { $errors['price'] = 'Price cannot be negative.'; }
+        if ($certPrice < 0) { $errors['certificate_price'] = 'The certificate fee cannot be negative.'; }
         if ($promo !== null && $promo >= $price) { $errors['promo_price'] = 'The sale price must be lower than the normal price.'; }
         if ($d['preview_video_url'] && !\App\Services\VideoService::parse($d['preview_video_url'])) { $errors['preview_video_url'] = 'Use a YouTube, Vimeo or direct https .mp4/.webm link.'; }
         $selfPaced = in_array($d['delivery_mode'], ['self_paced', 'both'], true);
@@ -146,7 +150,11 @@ class CourseController extends BaseAdminController
             'promo_ends_at' => $promo !== null ? $this->fromInput($d['promo_ends_at'], $tz) : null,
             'preview_video_url' => $d['preview_video_url'], 'language' => $d['language'] ?: 'English',
             'has_certificate' => $this->checkbox('has_certificate'), 'cohort_includes_access' => $this->checkbox('cohort_includes_access'),
+            'certificate_price' => $certPrice, 'certificate_free_slots' => max(0, (int) ($d['certificate_free_slots'] ?? 0)),
         ];
+        // anyone who enrolled before a fee was introduced keeps a free certificate: remember when the fee started
+        if ($certPrice > 0 && (float) ($existing['certificate_price'] ?? 0) <= 0) { $row['certificate_fee_since'] = utc_now(); }
+        if ($certPrice <= 0) { $row['certificate_fee_since'] = null; }
         $thumb = (new UploadService())->image($this->request->file('thumbnail'));
         if ($thumb) { $row['thumbnail_url'] = $thumb; }
         if ($d['status'] === 'published' && empty($existing['published_at'])) { $row['published_at'] = utc_now(); }

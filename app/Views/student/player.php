@@ -36,6 +36,10 @@ $n = 0;
         <p class="font-bold">&#127881; You completed this course!</p>
         <a class="btn btn-primary !py-1.5" href="<?= $certificate ? e(url('/certificate/' . $certificate)) : '#' ?>" target="_blank" rel="noopener">View your certificate</a>
       </div>
+      <div id="cert-pay-banner" class="mb-5 rounded-lg border border-amber-300 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3" <?= ($certDue > 0 && (int) $summary['percent'] >= 100) ? '' : 'hidden' ?>>
+        <p><strong>&#127881; You completed this course!</strong> Your certificate is <strong id="cert-due-label"><?= e($certDueLabel) ?></strong>.</p>
+        <form method="post" action="<?= e(url('/learn/' . $slug . '/certificate/pay')) ?>"><?= csrf_field() ?><button class="btn btn-accent !py-1.5" type="submit">Pay &amp; get my certificate</button></form>
+      </div>
 
       <h1 class="text-2xl md:text-3xl font-extrabold"><?= e($lesson['title']) ?></h1>
 

@@ -9,6 +9,7 @@ $router->post('/courses/{slug}/enroll', [LearningController::class, 'enroll'], [
 $router->get('/learn/resource/{id}', [LearningController::class, 'resource'], [StudentAuth::class]);
 $router->get('/learn/{slug}', [LearningController::class, 'resume'], [StudentAuth::class]);
 $router->post('/learn/{slug}/review', [LearningController::class, 'review'], [StudentAuth::class]);
+$router->post('/learn/{slug}/certificate/pay', [LearningController::class, 'payCertificate'], [StudentAuth::class]);
 $router->get('/learn/{slug}/{lessonId}', [LearningController::class, 'player'], [StudentAuth::class]);
 $router->post('/learn/{slug}/{lessonId}/complete', [LearningController::class, 'complete'], [StudentAuth::class]);
 $router->post('/learn/{slug}/{lessonId}/progress', [LearningController::class, 'progress'], [StudentAuth::class]);
