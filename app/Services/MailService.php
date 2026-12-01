@@ -12,9 +12,9 @@ class MailService
 {
     public function queue(?int $userId, string $to, string $templateCode, string $subject, array $data = []): int
     {
-        $id = EmailLog::create([
-            'user_id' => $userId, 'recipient_email' => $to, 'template_code' => $templateCode, 'subject' => $subject,
-        ]);
+        $row = ['user_id' => $userId, 'recipient_email' => $to, 'template_code' => $templateCode, 'subject' => $subject];
+        if (!empty($data['_replyTo'])) { $row['reply_to'] = mb_substr((string) $data['_replyTo'], 0, 191); } // replies from people go here
+        $id = EmailLog::create($row);
         $html = View::capture('emails/' . $templateCode, $data + ['subject' => $subject, 'recipient' => $to], 'email');
         file_put_contents(base_path("storage/cache/email_{$id}.html"), $html);
         return $id;
@@ -30,7 +30,7 @@ class MailService
             $file = base_path("storage/cache/email_{$row['id']}.html");
             $html = is_file($file) ? file_get_contents($file) : '<p>' . htmlspecialchars($row['subject']) . '</p>';
             try {
-                $ok = $this->deliver($row['recipient_email'], $row['subject'], $html);
+                $ok = $this->deliver($row['recipient_email'], $row['subject'], $html, $row['reply_to'] ?? null);
                 $err = $ok ? null : 'mail() returned false';
             } catch (\Throwable $e) {
                 $ok = false;
@@ -64,7 +64,7 @@ class MailService
         $file = base_path("storage/cache/email_{$id}.html");
         if (!is_file($file)) { throw new \RuntimeException('The saved copy of this message is gone (emails sent before this update, or older than 60 days, cannot be resent).'); }
         try {
-            $this->deliver($row['recipient_email'], $row['subject'], (string) file_get_contents($file));
+            $this->deliver($row['recipient_email'], $row['subject'], (string) file_get_contents($file), $row['reply_to'] ?? null);
         } catch (\Throwable $e) {
             Database::execute("UPDATE email_logs SET status = 'failed', attempts = attempts + 1, last_error = ? WHERE id = ?", [mb_substr($e->getMessage(), 0, 500), $id]);
             throw $e;
@@ -78,7 +78,7 @@ class MailService
         if (!$this->deliver($to, $subject, $html)) { throw new \RuntimeException('mail() returned false. Configure SMTP in .env (see MAIL_HOST).'); }
     }
 
-    protected function deliver(string $to, string $subject, string $html): bool
+    protected function deliver(string $to, string $subject, string $html, ?string $replyTo = null): bool
     {
         $from = (string) config('mail.from_address');
         $name = (string) config('mail.from_name');
@@ -86,10 +86,11 @@ class MailService
             $host = (string) config('mail.host');
             if ($host === '') { throw new \RuntimeException('MAIL_DRIVER is smtp but MAIL_HOST is empty in .env.'); }
             (new SmtpMailer($host, (int) config('mail.port'), (string) config('mail.encryption'), (string) config('mail.username'), (string) config('mail.password'), (int) config('mail.timeout')))
-                ->send($from, $name, $to, $subject, $html);
+                ->send($from, $name, $to, $subject, $html, $replyTo);
             return true;
         }
         $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: {$name} <{$from}>\r\n";
+        if ($replyTo && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) { $headers .= "Reply-To: {$replyTo}\r\n"; }
         return mail($to, $subject, $html, $headers);
     }
 }

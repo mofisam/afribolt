@@ -19,6 +19,7 @@ Built from the project requirements doc and `live_online_educational_platform_sc
    mysql -u root -p < database/migrations/009_career_launch_paystack_email_notifications.sql
    mysql -u root -p < database/migrations/010_employers.sql
    mysql -u root -p < database/migrations/011_certificates_reminders_contact_files.sql
+   mysql -u root -p < database/migrations/012_enquiry_replies.sql
    ```
 2. **Config**: `cp .env.example .env`, then set `DB_*`, `APP_URL`, and `SEED_ADMIN_PASSWORD`.
 3. **Seed**
@@ -202,3 +203,7 @@ Admin > System > Email templates > Welcome email. Write the subject, heading, me
 - **Completion email**: sent the first time a learner finishes a course, with the certificate link (or the link to pay for it).
 - **"Pick up where you left off" email**: `cron/learning_reminders.php` (run hourly) emails learners who have not opened a course for 2 days, once per quiet stretch, never for finished courses or people quiet for over 30 days, and it respects the profile switch for emails.
 - **Contact form attachment**: visitors can attach a PDF, Word (.docx), JPG or PNG up to 5 MB. Staff read messages and download files at Admin > People > Enquiries. Make sure PHP's `upload_max_filesize` and `post_max_size` allow at least 5 MB.
+
+## Replying to contact-form messages
+
+Open a message at Admin > People > Enquiries and write your reply on the page. It is emailed to the visitor straight away, signed with your name, and kept under the message with who sent it and when. The Enquiries list shows who replied last. When the visitor answers the email, the reply goes to `MAIL_REPLY_TO` (a shared support mailbox) if you set one in `.env`, otherwise to the email address of the admin who replied. Run migration 012.

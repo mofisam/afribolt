@@ -19,7 +19,7 @@ class SmtpMailer
         private int $timeout = 20,
     ) {}
 
-    public function send(string $fromAddress, string $fromName, string $to, string $subject, string $html): void
+    public function send(string $fromAddress, string $fromName, string $to, string $subject, string $html, ?string $replyTo = null): void
     {
         $to = $this->clean($to); $fromAddress = $this->clean($fromAddress);
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { throw new \RuntimeException("Invalid recipient address: {$to}"); }
@@ -37,7 +37,7 @@ class SmtpMailer
             $this->expect($this->cmd("MAIL FROM:<{$fromAddress}>"), [250]);
             $this->expect($this->cmd("RCPT TO:<{$to}>"), [250, 251]);
             $this->expect($this->cmd('DATA'), [354]);
-            $this->write($this->build($fromAddress, $fromName, $to, $subject, $html) . "\r\n.\r\n");
+            $this->write($this->build($fromAddress, $fromName, $to, $subject, $html, $replyTo) . "\r\n.\r\n");
             $this->expect($this->read(), [250]);
             @$this->cmd('QUIT');
         } finally {
@@ -76,7 +76,7 @@ class SmtpMailer
         $this->expect($this->cmd('AUTH PLAIN ' . base64_encode("\0{$this->username}\0{$this->password}")), [235]);
     }
 
-    private function build(string $from, string $fromName, string $to, string $subject, string $html): string
+    private function build(string $from, string $fromName, string $to, string $subject, string $html, ?string $replyTo = null): string
     {
         $domain = substr(strrchr($from, '@') ?: '@localhost', 1);
         $b = 'b' . bin2hex(random_bytes(12));
@@ -90,6 +90,7 @@ class SmtpMailer
             'Date: ' . gmdate('D, d M Y H:i:s') . ' +0000',
             'From: ' . ($fromName !== '' ? $enc($this->clean($fromName)) . " <{$from}>" : $from),
             "To: <{$to}>",
+            ...($replyTo && filter_var($this->clean($replyTo), FILTER_VALIDATE_EMAIL) ? ['Reply-To: <' . $this->clean($replyTo) . '>'] : []),
             'Subject: ' . $enc($this->clean($subject)),
             "Message-ID: <" . bin2hex(random_bytes(12)) . "@{$domain}>",
             'MIME-Version: 1.0',

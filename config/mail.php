@@ -10,6 +10,7 @@ return [
     'password'     => (string) env('MAIL_PASSWORD', ''),
     'timeout'      => (int) env('MAIL_TIMEOUT', 20),
     'from_address' => env('MAIL_FROM_ADDRESS', 'no-reply@example.com'),
+    'reply_to'     => env('MAIL_REPLY_TO', ''), // where people's replies to admin-written emails go (blank = the replying admin's own email)
     'from_name'    => env('MAIL_FROM_NAME', 'AfriBolt Technologies'),
     'max_attempts' => 3,
 ];

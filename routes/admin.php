@@ -84,6 +84,7 @@ $router->group(['prefix' => '/admin', 'middleware' => [AdminAuth::class]], funct
     $r->get('/enquiries', [A\EnquiryController::class, 'index']);
     $r->get('/enquiries/{id}', [A\EnquiryController::class, 'show']);
     $r->get('/enquiries/{id}/attachment', [A\EnquiryController::class, 'attachment']);
+    $r->post('/enquiries/{id}/reply', [A\EnquiryController::class, 'reply']);
     $r->post('/enquiries/{id}/status', [A\EnquiryController::class, 'status']);
     $r->post('/enquiries/{id}/delete', [A\EnquiryController::class, 'delete']);
 

@@ -45,7 +45,7 @@ $to = trim((string) ($recipient ?? ''));
         <a href="<?= e($site) ?>/career-accelerator" style="color:#0F6BA0">Career Launch</a> &nbsp;&middot;&nbsp;
         <a href="<?= e($site) ?>/contact" style="color:#0F6BA0">Contact us</a>
       </p>
-      <p style="margin:0;color:#64748b">This is an automated message, so please do not reply to it. Need help? <a href="<?= e($site) ?>/contact" style="color:#0F6BA0">Contact us</a>.<?= $to !== '' ? ' We sent this to ' . e($to) . ' because of activity on your Afribolt account.' : '' ?></p>
+      <p style="margin:0;color:#64748b"><?= !empty($personal) ? 'You can reply directly to this email and our team will get your message.' : 'This is an automated message, so please do not reply to it.' ?> Need help? <a href="<?= e($site) ?>/contact" style="color:#0F6BA0">Contact us</a>.<?= $to !== '' ? ' We sent this to ' . e($to) . ' because of activity on your Afribolt account.' : '' ?></p>
     </td></tr>
   </table>
   <p style="margin:16px 0 0;font-size:12px;color:#64748b;font-family:Arial,Helvetica,sans-serif">&copy; <?= date('Y') ?> Afribolt Technologies. &hellip;Dream big, Achieve big</p>
