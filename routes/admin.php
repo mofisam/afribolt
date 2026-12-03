@@ -88,6 +88,21 @@ $router->group(['prefix' => '/admin', 'middleware' => [AdminAuth::class]], funct
     $r->post('/enquiries/{id}/status', [A\EnquiryController::class, 'status']);
     $r->post('/enquiries/{id}/delete', [A\EnquiryController::class, 'delete']);
 
+    // Paid services, reference letters, testimonials
+    $r->get('/services', [A\ServicesController::class, 'index']);
+    $r->post('/services', [A\ServicesController::class, 'save']);
+    $r->get('/references', [A\ReferenceController::class, 'index']);
+    $r->get('/references/{id}', [A\ReferenceController::class, 'show']);
+    $r->post('/references/{id}/save', [A\ReferenceController::class, 'save']);
+    $r->post('/references/{id}/decide', [A\ReferenceController::class, 'decide']);
+    $r->get('/testimonials', [A\TestimonialController::class, 'index']);
+    $r->get('/testimonials/create', [A\TestimonialController::class, 'create']);
+    $r->post('/testimonials', [A\TestimonialController::class, 'store']);
+    $r->get('/testimonials/{id}/edit', [A\TestimonialController::class, 'edit']);
+    $r->post('/testimonials/{id}', [A\TestimonialController::class, 'update']);
+    $r->post('/testimonials/{id}/status', [A\TestimonialController::class, 'status']);
+    $r->post('/testimonials/{id}/delete', [A\TestimonialController::class, 'delete']);
+
     // Employers (company accounts that post jobs)
     $r->get('/employers', [A\EmployerController::class, 'index']);
     $r->post('/employers/settings', [A\EmployerController::class, 'settings']);

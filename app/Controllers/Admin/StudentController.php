@@ -65,6 +65,7 @@ class StudentController extends BaseAdminController
         $payJoin = 'FROM payments p LEFT JOIN enrolments e ON e.id = p.enrolment_id LEFT JOIN course_access ca ON ca.id = p.course_access_id';
         try { $pay = (int) \App\Core\Database::value("SELECT COUNT(*) {$payJoin} LEFT JOIN career_launch_registrations cl ON cl.id = p.career_launch_id WHERE COALESCE(e.student_id, ca.user_id, cl.user_id) = ?", [$uid]); }
         catch (\Throwable $e) { $pay = (int) \App\Core\Database::value("SELECT COUNT(*) {$payJoin} WHERE COALESCE(e.student_id, ca.user_id) = ?", [$uid]); }
+        try { $pay += (int) \App\Core\Database::value('SELECT COUNT(*) FROM service_orders WHERE user_id = ?', [$uid]); } catch (\Throwable $e) {}
         if ($enr || $acc || $pay) {
             $this->done('This student has ' . ($enr ? $enr . ' enrolment(s), ' : '') . ($acc ? $acc . ' course(s), ' : '') . ($pay ? $pay . ' payment(s), ' : '') . 'so the account is kept for your records.', $back, 'error');
         }

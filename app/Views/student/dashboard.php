@@ -39,6 +39,12 @@ if (!empty($career) && $career['status'] !== 'cancelled'):
 </section>
 <?php endif; ?>
 
+<section class="mt-6 bg-white border rounded-lg p-5 flex flex-wrap items-center justify-between gap-3" aria-labelledby="tools-h">
+  <div><h2 id="tools-h" class="font-display font-bold text-xl">Tools for your career</h2>
+    <p class="text-slate-600">AI CV revamp, reference letters and file converters (PDF, Word, JPEG).</p></div>
+  <a class="btn btn-ghost !py-2" href="<?= e(url('/student/tools')) ?>">Open tools</a>
+</section>
+
 <?php if (!empty($learning)): ?>
 <section class="mt-6" aria-labelledby="cl-h"><div class="flex items-center justify-between"><h2 id="cl-h" class="font-display font-bold text-xl">Continue learning</h2>
   <a class="text-sm font-bold underline text-bolt-dark" href="<?= e(url('/student/learning')) ?>">My learning</a></div>

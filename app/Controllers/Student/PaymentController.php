@@ -28,8 +28,11 @@ class PaymentController extends Controller
         $payment = $reference ? Payment::findByReference($reference) : null;
         $uid = (int) Auth::id('student');
 
-        $course = null; $owned = false; $career = false;
-        if ($payment && !empty($payment['career_launch_id'])) {
+        $course = null; $owned = false; $career = false; $service = null;
+        if ($payment && !empty($payment['service_order_id'])) {
+            $service = \App\Core\Database::one('SELECT * FROM service_orders WHERE id = ? AND user_id = ?', [(int) $payment['service_order_id'], $uid]);
+            $owned = (bool) $service;
+        } elseif ($payment && !empty($payment['career_launch_id'])) {
             $career = (bool) \App\Core\Database::one('SELECT id FROM career_launch_registrations WHERE id = ? AND user_id = ?', [(int) $payment['career_launch_id'], $uid]);
             $owned = $career;
         } elseif ($payment && $payment['enrolment_id']) {
@@ -43,6 +46,15 @@ class PaymentController extends Controller
             $this->redirect('/student/dashboard');
         }
         $result = (new PaymentService())->verifyAndConfirm($reference);
+        if ($service) {
+            if ($service['service'] === 'cv_revamp') {
+                $cv = \App\Core\Database::one('SELECT id FROM cv_revamps WHERE order_id = ?', [(int) $service['id']]);
+                Session::flash($result['ok'] ? 'success' : 'error', $result['ok'] ? 'Payment confirmed. We are preparing your CV.' : $result['message']);
+                $this->redirect('/student/tools/cv-revamp/' . (int) ($cv['id'] ?? 0));
+            }
+            Session::flash($result['ok'] ? 'success' : 'error', $result['ok'] ? 'Payment confirmed. Your request is with our team for approval.' : $result['message']);
+            $this->redirect('/student/tools/reference');
+        }
         if ($career) {
             Session::flash($result['ok'] ? 'success' : 'error', $result['ok'] ? 'Payment confirmed. Stage 2 is now unlocked. Welcome to Career Launch!' : $result['message']);
             $this->redirect('/student/dashboard');

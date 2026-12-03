@@ -55,6 +55,21 @@ class PaymentService
         return $init['authorization_url'];
     }
 
+    /** Start checkout for a paid service (AI CV revamp, reference letter). */
+    public function initiateService(array $order, array $student, float $amount): string
+    {
+        $gw = PaymentGateway::findBy('provider_code', $this->gateway->code());
+        if ($gw && !(int) $gw['is_enabled']) { throw new \RuntimeException('Payments are currently disabled.'); }
+        if ($amount <= 0) { throw new \RuntimeException('Nothing to pay.'); }
+        $ref = 'PAY-' . strtoupper(bin2hex(random_bytes(8)));
+        Payment::create([
+            'enrolment_id' => null, 'service_order_id' => (int) $order['id'], 'gateway_id' => $gw['id'] ?? null,
+            'payment_type' => 'service', 'internal_reference' => $ref, 'provider_reference' => $ref,
+            'amount' => $amount, 'currency' => 'NGN', 'status' => 'initiated',
+        ]);
+        return $this->gateway->initialize($student['email'], $amount, 'NGN', $ref, url('/student/payments/callback'))['authorization_url'];
+    }
+
     /** Start checkout for a course certificate (the learner finished the course but is not on a free place). */
     public function initiateCertificate(array $access, array $course, array $student, float $amount): string
     {
@@ -127,6 +142,10 @@ class PaymentService
                 'provider_transaction_id' => $result['transaction_id'], 'provider_response' => json_encode($result['raw']),
             ]);
 
+            if (($payment['payment_type'] ?? '') === 'service') { // paid service: unlock it
+                (new ServiceOrderService())->onPaid((int) $payment['service_order_id'], $payment);
+                return ['ok' => true, 'message' => 'Payment confirmed.'];
+            }
             if (($payment['payment_type'] ?? '') === 'certificate') { // certificate fee: issue the certificate
                 (new CertificateService())->onPaid((int) $payment['course_access_id'], $payment);
                 return ['ok' => true, 'message' => 'Payment confirmed.'];
@@ -185,6 +204,14 @@ class PaymentService
                 'refunded_amount' => $refunded,
                 'status' => $refunded >= (float) $p['amount'] ? 'refunded' : 'partially_refunded',
             ]);
+            if (($p['payment_type'] ?? '') === 'service') { // paid service: a full refund cancels the order
+                if ($refunded >= (float) $p['amount']) {
+                    Database::execute("UPDATE service_orders SET status = 'cancelled' WHERE id = ?", [(int) $p['service_order_id']]);
+                    Database::execute("UPDATE reference_requests SET status = 'rejected', review_note = 'Payment refunded' WHERE order_id = ? AND status IN ('awaiting_payment','pending_review')", [(int) $p['service_order_id']]);
+                }
+                AuditService::log('payment.refund_recorded', 'payment', $paymentId, ['refunded_amount' => $p['refunded_amount']], ['refunded_amount' => $refunded, 'note' => $note]);
+                return ['ok' => true, 'message' => 'Refund recorded.'];
+            }
             if (($p['payment_type'] ?? '') === 'certificate') { // certificate fee: a full refund takes the certificate back
                 if ($refunded >= (float) $p['amount']) {
                     Database::execute('UPDATE course_access SET certificate_code = NULL, certificate_paid_at = NULL WHERE id = ?', [(int) $p['course_access_id']]);

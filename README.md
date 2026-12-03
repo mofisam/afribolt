@@ -20,6 +20,7 @@ Built from the project requirements doc and `live_online_educational_platform_sc
    mysql -u root -p < database/migrations/010_employers.sql
    mysql -u root -p < database/migrations/011_certificates_reminders_contact_files.sql
    mysql -u root -p < database/migrations/012_enquiry_replies.sql
+   mysql -u root -p < database/migrations/013_testimonials_and_paid_services.sql
    ```
 2. **Config**: `cp .env.example .env`, then set `DB_*`, `APP_URL`, and `SEED_ADMIN_PASSWORD`.
 3. **Seed**
@@ -207,3 +208,11 @@ Admin > System > Email templates > Welcome email. Write the subject, heading, me
 ## Replying to contact-form messages
 
 Open a message at Admin > People > Enquiries and write your reply on the page. It is emailed to the visitor straight away, signed with your name, and kept under the message with who sent it and when. The Enquiries list shows who replied last. When the visitor answers the email, the reply goes to `MAIL_REPLY_TO` (a shared support mailbox) if you set one in `.env`, otherwise to the email address of the admin who replied. Run migration 012.
+
+## Testimonials, AI CV revamp, reference letters, file converters
+
+- **Testimonials**: public page `/testimonials`. Students send feedback from `/student/testimonials`; staff add their own and approve or hide student ones at Admin > People > Testimonials.
+- **Paid services** (Admin > Money > Paid services): set the price, how many days a purchase stays valid, and a sale start/end date for the **AI CV revamp**. It is **paid only**: no free access, not even for course students. The AI step refuses to run unless the order was confirmed by Paystack, not refunded, and still valid. Needs `ANTHROPIC_API_KEY` and Paystack keys. The uploaded CV is deleted as soon as the new one is made.
+- **Reference letters**: free for course students (switchable), otherwise paid. Every letter waits for an admin to read, edit and approve it (Admin > People > Reference letters); it is then signed with that admin's name and can be checked at `/reference/{code}`.
+- **File converters** (PDF to Word, Word to PDF, JPEG to GIF): unlocked by a course registration or a valid paid service. Best quality needs LibreOffice and `pdftotext` on the server; otherwise a basic text-only fallback is used (shown on the Paid services page). Files are never stored.
+- Run migration 013. The converters and paid services are OFF until you switch them on.

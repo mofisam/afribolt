@@ -27,6 +27,7 @@ $cur = fn(string $href) => $path === $href || ($href !== '/courses' && str_start
       <?php foreach ($tabs as [$href, $label]): if ($href === '/student/notifications') { continue; } /* the bell in the header replaces this link */ ?>
         <a class="nav-link" href="<?= e(url($href)) ?>" <?= $cur($href) ? 'aria-current="page"' : '' ?>><?= e(['Home' => 'Dashboard', 'Learning' => 'My learning', 'Alerts' => 'Notifications'][$label] ?? $label) ?><?php if ($href === '/student/notifications' && $unread): ?> <span class="adm-badge"><?= (int) $unread ?></span><?php endif; ?></a>
       <?php endforeach; ?>
+      <a class="nav-link" href="<?= e(url('/student/tools')) ?>" <?= str_starts_with($path, '/student/tools') ? 'aria-current="page"' : '' ?>>Tools</a>
     </nav>
     <div class="flex items-center gap-2">
       <?= View::partial('partials/bell', ['count' => $unread]) ?>

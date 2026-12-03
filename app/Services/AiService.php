@@ -7,10 +7,10 @@ final class AiService
     public static function enabled(): bool { return (string) config('jobs.api_key', '') !== ''; }
 
     /**
-     * Ask Claude for a JSON answer.
+     * Ask Claude for a JSON answer. $user is plain text, or a list of content blocks (text, and PDFs as base64 "document" blocks).
      * @throws \RuntimeException on transport/API/parse errors
      */
-    public static function json(string $system, string $user, int $maxTokens = 2500, ?string $model = null): array
+    public static function json(string $system, string|array $user, int $maxTokens = 2500, ?string $model = null, int $timeout = 90): array
     {
         if (!self::enabled()) { throw new \RuntimeException('ANTHROPIC_API_KEY is not set.'); }
         $payload = json_encode([
@@ -21,7 +21,7 @@ final class AiService
         for ($try = 1; $try <= 2; $try++) {
             $ch = curl_init('https://api.anthropic.com/v1/messages');
             curl_setopt_array($ch, [
-                CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_TIMEOUT => 90, CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 10,
                 CURLOPT_HTTPHEADER => ['content-type: application/json', 'anthropic-version: 2023-06-01', 'x-api-key: ' . config('jobs.api_key')],
             ]);
             $body = curl_exec($ch);

@@ -1,6 +1,6 @@
 <?php
 /** Public + auth routes. $router is provided by App::run(). */
-use App\Controllers\Public\{JobController, HomeController, AboutController, CourseController, CohortController, OpportunitiesController, ContactController, PageController};
+use App\Controllers\Public\{JobController, HomeController, AboutController, CourseController, CohortController, OpportunitiesController, ContactController, PageController, TestimonialController, ReferenceVerifyController};
 use App\Controllers\Auth\{LoginController, RegisterController, VerifyEmailController, PasswordResetController};
 use App\Middleware\GuestOnly;
 
@@ -14,6 +14,8 @@ $router->get('/cohorts/{code}', [CohortController::class, 'show']);
 $router->get('/jobs', [JobController::class, 'index']);
 $router->get('/jobs/{slug}', [JobController::class, 'show']);
 $router->get('/jobs/{slug}/apply', [JobController::class, 'apply']);
+$router->get('/testimonials', [TestimonialController::class, 'index']);
+$router->get('/reference/{code}', [ReferenceVerifyController::class, 'show']);
 $router->get('/career-accelerator', [OpportunitiesController::class, 'index']);
 $router->get('/career-accelerator/join', [OpportunitiesController::class, 'join']);
 $router->post('/career-accelerator/register', [OpportunitiesController::class, 'register']);

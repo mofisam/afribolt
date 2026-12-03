@@ -17,6 +17,8 @@ try {
         $alerts['jobs'] = (int) Database::value("SELECT COUNT(*) FROM jobs WHERE status = 'pending'") + (int) Database::value("SELECT COUNT(*) FROM job_reports WHERE status = 'open'");
     }
     if ($me('admin', 'content_manager')) {
+        try { $alerts['references'] = (int) Database::value("SELECT COUNT(*) FROM reference_requests WHERE status = 'pending_review'"); } catch (\Throwable $e) {}
+        try { $alerts['testimonials'] = (int) Database::value("SELECT COUNT(*) FROM testimonials WHERE status = 'pending'"); } catch (\Throwable $e) {}
         try { $alerts['enquiries'] = (int) Database::value("SELECT COUNT(*) FROM enquiries WHERE status = 'new'"); } catch (\Throwable $e) {}
         try { $alerts['employers'] = (int) Database::value("SELECT COUNT(*) FROM employers WHERE verification_status = 'pending_review'"); } catch (\Throwable $e) {}
     }
@@ -27,7 +29,7 @@ try {
         $alerts['email-logs'] = (int) Database::value("SELECT COUNT(*) FROM email_logs WHERE status = 'failed'");
     }
 } catch (\Throwable $e) { $alerts = []; }
-$alertHint = ['enrolments' => 'need review', 'sessions' => 'classes this week have no meeting link', 'email-logs' => 'failed emails', 'jobs' => 'jobs or reports to review', 'career-launch' => 'new Career Launch registrations', 'employers' => 'companies waiting for verification', 'enquiries' => 'new messages'];
+$alertHint = ['enrolments' => 'need review', 'sessions' => 'classes this week have no meeting link', 'email-logs' => 'failed emails', 'jobs' => 'jobs or reports to review', 'career-launch' => 'new Career Launch registrations', 'employers' => 'companies waiting for verification', 'enquiries' => 'new messages', 'references' => 'reference letters waiting for approval', 'testimonials' => 'testimonials waiting for approval'];
 
 $icons = [
   '' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
@@ -51,6 +53,9 @@ $icons = [
   'learners' => '<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>',
   'jobs' => '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
   'job-sources' => '<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>',
+  'references' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/>',
+  'testimonials' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  'services' => '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
   'enquiries' => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/>',
   'employers' => '<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>',
   'career-launch' => '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
@@ -66,9 +71,9 @@ $groups = [
                  ['courses', 'Courses', ['admin', 'content_manager']], ['categories', 'Categories', ['admin', 'content_manager']],
                  ['reviews', 'Reviews', ['admin', 'content_manager']]],
   'Jobs'     => [['jobs', 'Jobs', ['admin', 'content_manager']], ['employers', 'Employers', ['admin', 'content_manager']], ['job-sources', 'Job sources', ['admin']]],
-  'People'   => [['students', 'Students', ['admin', 'finance_manager', 'content_manager']], ['enquiries', 'Enquiries', ['admin', 'content_manager']], ['enrolments', 'Enrolments', ['admin', 'finance_manager']],
+  'People'   => [['students', 'Students', ['admin', 'finance_manager', 'content_manager']], ['enquiries', 'Enquiries', ['admin', 'content_manager']], ['references', 'Reference letters', ['admin', 'content_manager']], ['testimonials', 'Testimonials', ['admin', 'content_manager']], ['enrolments', 'Enrolments', ['admin', 'finance_manager']],
                  ['learners', 'Self-paced learners', ['admin', 'finance_manager']], ['career-launch', 'Career Launch', ['admin', 'finance_manager']], ['instructors', 'Instructors', ['admin']]],
-  'Money'    => [['payments', 'Payments', ['admin', 'finance_manager']], ['reports', 'Reports', ['admin', 'finance_manager']], ['gateways', 'Gateways', ['finance_manager']]],
+  'Money'    => [['payments', 'Payments', ['admin', 'finance_manager']], ['services', 'Paid services', ['admin', 'finance_manager']], ['reports', 'Reports', ['admin', 'finance_manager']], ['gateways', 'Gateways', ['finance_manager']]],
   'System'   => [['audit-logs', 'Audit log', ['admin']], ['email-logs', 'Email log', ['admin']], ['email-templates', 'Email templates', ['admin']], ['settings', 'Settings', ['admin']], ['admin-users', 'Admin users', []]],
 ];
 $current = explode('/', trim(substr(Request::capture()->path(), strlen('/admin')), '/'))[0];
