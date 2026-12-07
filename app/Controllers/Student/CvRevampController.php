@@ -11,7 +11,7 @@ use App\Services\{CvRevampService, NotificationService, PaymentService, PrivateU
  */
 class CvRevampController extends Controller
 {
-    private const MAX_ATTEMPTS = 3;
+    private const MAX_ATTEMPTS = CvRevampService::MAX_ATTEMPTS;
     private const DIR = 'cv_revamp';
 
     private function payReady(): bool { return (string) config('payment.paystack.secret_key', '') !== ''; }
@@ -88,22 +88,15 @@ class CvRevampController extends Controller
     {
         $r = $this->own($id); $to = '/student/tools/cv-revamp/' . (int) $r['id'];
         if (!$this->usable($r) || !in_array($r['status'], ['paid', 'failed'], true) || (int) $r['attempts'] >= self::MAX_ATTEMPTS || empty($r['cv_stored_name'])) { $this->redirect($to); }
-        // claim the job so a double-click cannot run it twice
-        $claimed = Database::execute("UPDATE cv_revamps SET status = 'processing', attempts = attempts + 1, error_message = NULL WHERE id = ? AND status IN ('paid','failed')", [(int) $r['id']]);
-        if ($claimed < 1) { $this->redirect($to); }
-        @set_time_limit(200); @ignore_user_abort(true);
-        try {
-            $cv = (new CvRevampService())->generate($r);
-        } catch (\Throwable $e) {
-            error_log('CV revamp failed (#' . $r['id'] . '): ' . $e->getMessage());
-            Database::execute("UPDATE cv_revamps SET status = 'failed', error_message = ? WHERE id = ?", ['We could not finish your CV this time.', (int) $r['id']]);
-            Session::flash('error', 'We could not finish your CV this time. You have not lost your payment: please try again.');
-            $this->redirect($to);
+        $ok = (new CvRevampService())->run($r);
+        if ($ok === false) {
+            if ((int) $r['attempts'] + 1 >= self::MAX_ATTEMPTS) {
+                (new CvRevampService())->alertAdmins($r);
+                Session::flash('error', 'We could not finish your CV. Your payment is safe and our team has been told, so they can retry it for you.');
+            } else {
+                Session::flash('error', 'We could not finish your CV this time. You have not lost your payment: please try again.');
+            }
         }
-        Database::execute("UPDATE cv_revamps SET status = 'ready', result_json = ?, completed_at = UTC_TIMESTAMP(), cv_stored_name = NULL WHERE id = ?", [json_encode($cv, JSON_UNESCAPED_UNICODE), (int) $r['id']]);
-        Database::execute("UPDATE service_orders SET status = 'completed' WHERE id = ?", [(int) $r['order_id']]);
-        (new PrivateUploadService())->delete(self::DIR, (string) $r['cv_stored_name']); // we no longer need the original upload
-        (new NotificationService())->toStudent((int) $r['user_id'], 'service_ready', 'Your revamped CV is ready', 'Your CV for "' . $r['job_title'] . '" is ready to view and download.', 'cv_revamp', (int) $r['id'], $to);
         $this->redirect($to);
     }
 

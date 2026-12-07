@@ -21,6 +21,7 @@ Built from the project requirements doc and `live_online_educational_platform_sc
    mysql -u root -p < database/migrations/011_certificates_reminders_contact_files.sql
    mysql -u root -p < database/migrations/012_enquiry_replies.sql
    mysql -u root -p < database/migrations/013_testimonials_and_paid_services.sql
+   mysql -u root -p afribolt < database/migrations/014_analytics_and_cv_retry.sql
    ```
 2. **Config**: `cp .env.example .env`, then set `DB_*`, `APP_URL`, and `SEED_ADMIN_PASSWORD`.
 3. **Seed**

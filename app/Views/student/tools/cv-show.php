@@ -30,7 +30,7 @@ $rid = (int) $r['id']; $st = $r['status'];
 
   <?php elseif ($st === 'failed'): ?>
     <div class="mt-4 rounded-lg border border-red-300 bg-red-50 p-5" role="alert"><p class="font-bold">We could not finish your CV this time</p>
-      <p>Your payment is safe. You can try again (attempt <?= min($max, (int) $r['attempts'] + 1) ?> of <?= (int) $max ?>).</p>
+      <p>Your payment is safe.<?php if ((int) $r['attempts'] < $max && $usable): ?> You can try again (attempt <?= (int) $r['attempts'] + 1 ?> of <?= (int) $max ?>).<?php endif; ?></p>
       <?php if ((int) $r['attempts'] < $max && $usable): ?><form method="post" action="<?= e(url('/student/tools/cv-revamp/' . $rid . '/process')) ?>" class="mt-3"><?= csrf_field() ?><button class="btn btn-primary" type="submit">Try again</button></form>
       <?php else: ?><p class="mt-2">Please <a class="underline font-bold" href="<?= e(url('/contact')) ?>">contact us</a> and we will sort it out.</p><?php endif; ?></div>
 

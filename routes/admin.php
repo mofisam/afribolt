@@ -29,6 +29,12 @@ $router->group(['prefix' => '/admin', 'middleware' => [AdminAuth::class]], funct
     $r->post('/courses/{id}/status', [A\CourseController::class, 'status']);
     $r->post('/courses/{id}/duplicate', [A\CourseController::class, 'duplicate']);
 
+    $r->get('/courses/{id}/students', [A\CourseStudentsController::class, 'index']);
+    $r->get('/courses/{id}/students/export', [A\CourseStudentsController::class, 'export']);
+    $r->get('/analytics', [A\AnalyticsController::class, 'index']);
+    $r->get('/cv-revamps', [A\CvRevampController::class, 'index']);
+    $r->post('/cv-revamps/{id}/retry', [A\CvRevampController::class, 'retry']);
+
     // Curriculum builder (self-paced)
     $r->get('/courses/{id}/curriculum', [A\CurriculumController::class, 'index']);
     $r->post('/courses/{id}/sections', [A\CurriculumController::class, 'addSection']);

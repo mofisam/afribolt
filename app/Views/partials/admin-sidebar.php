@@ -25,13 +25,18 @@ try {
     if ($me('admin', 'finance_manager')) {
         $alerts['career-launch'] = (int) Database::value("SELECT COUNT(*) FROM career_launch_registrations WHERE status = 'new'");
     }
+    if ($me('admin', 'finance_manager')) {
+        try { $alerts['cv-revamps'] = (int) Database::value('SELECT COUNT(*) FROM cv_revamps r JOIN service_orders o ON o.id = r.order_id WHERE ' . \App\Services\CvRevampService::NEEDS_ADMIN); } catch (\Throwable $e) {}
+    }
     if ($me('admin')) {
         $alerts['email-logs'] = (int) Database::value("SELECT COUNT(*) FROM email_logs WHERE status = 'failed'");
     }
 } catch (\Throwable $e) { $alerts = []; }
-$alertHint = ['enrolments' => 'need review', 'sessions' => 'classes this week have no meeting link', 'email-logs' => 'failed emails', 'jobs' => 'jobs or reports to review', 'career-launch' => 'new Career Launch registrations', 'employers' => 'companies waiting for verification', 'enquiries' => 'new messages', 'references' => 'reference letters waiting for approval', 'testimonials' => 'testimonials waiting for approval'];
+$alertHint = ['cv-revamps' => 'paid CVs need a retry', 'enrolments' => 'need review', 'sessions' => 'classes this week have no meeting link', 'email-logs' => 'failed emails', 'jobs' => 'jobs or reports to review', 'career-launch' => 'new Career Launch registrations', 'employers' => 'companies waiting for verification', 'enquiries' => 'new messages', 'references' => 'reference letters waiting for approval', 'testimonials' => 'testimonials waiting for approval'];
 
 $icons = [
+  'analytics' => '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  'cv-revamps' => '<path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
   '' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
   'cohorts' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   'sessions' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -65,7 +70,7 @@ $ico = fn(string $slug) => '<svg class="adm-ico" viewBox="0 0 24 24" aria-hidden
 
 // group => [ [slug, label, roles besides super_admin] ]
 $groups = [
-  'Overview' => [['', 'Dashboard', []]],
+  'Overview' => [['', 'Dashboard', []], ['analytics', 'Analytics', ['admin', 'finance_manager']]],
   'Teaching' => [['cohorts', 'Cohorts', ['admin', 'content_manager']], ['sessions', 'Class sessions', ['admin', 'content_manager']],
                  ['attendance', 'Attendance', ['admin', 'content_manager']], ['announcements', 'Announcements', ['admin', 'content_manager']],
                  ['courses', 'Courses', ['admin', 'content_manager']], ['categories', 'Categories', ['admin', 'content_manager']],
@@ -73,7 +78,7 @@ $groups = [
   'Jobs'     => [['jobs', 'Jobs', ['admin', 'content_manager']], ['employers', 'Employers', ['admin', 'content_manager']], ['job-sources', 'Job sources', ['admin']]],
   'People'   => [['students', 'Students', ['admin', 'finance_manager', 'content_manager']], ['enquiries', 'Enquiries', ['admin', 'content_manager']], ['references', 'Reference letters', ['admin', 'content_manager']], ['testimonials', 'Testimonials', ['admin', 'content_manager']], ['enrolments', 'Enrolments', ['admin', 'finance_manager']],
                  ['learners', 'Self-paced learners', ['admin', 'finance_manager']], ['career-launch', 'Career Launch', ['admin', 'finance_manager']], ['instructors', 'Instructors', ['admin']]],
-  'Money'    => [['payments', 'Payments', ['admin', 'finance_manager']], ['services', 'Paid services', ['admin', 'finance_manager']], ['reports', 'Reports', ['admin', 'finance_manager']], ['gateways', 'Gateways', ['finance_manager']]],
+  'Money'    => [['payments', 'Payments', ['admin', 'finance_manager']], ['services', 'Paid services', ['admin', 'finance_manager']], ['cv-revamps', 'CV retries', ['admin', 'finance_manager']], ['reports', 'Reports', ['admin', 'finance_manager']], ['gateways', 'Gateways', ['finance_manager']]],
   'System'   => [['audit-logs', 'Audit log', ['admin']], ['email-logs', 'Email log', ['admin']], ['email-templates', 'Email templates', ['admin']], ['settings', 'Settings', ['admin']], ['admin-users', 'Admin users', []]],
 ];
 $current = explode('/', trim(substr(Request::capture()->path(), strlen('/admin')), '/'))[0];

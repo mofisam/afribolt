@@ -1,11 +1,55 @@
 <?php
 namespace App\Services;
 
+use App\Core\Database;
 use App\Services\Docs\DocxReader;
 
 /** The AI step of the paid CV revamp: reads the CV, rewrites it to fit the job, and turns the result into printable blocks. */
 class CvRevampService
 {
+    public const MAX_ATTEMPTS = 3;
+
+    /** SQL (r = cv_revamps, o = service_orders): paid CVs the student can no longer finish alone. */
+    public const NEEDS_ADMIN = "o.paid_at IS NOT NULL AND o.status IN ('active','expired') AND (
+        (r.status IN ('failed','paid') AND o.valid_until <= UTC_TIMESTAMP())
+        OR (r.status = 'failed' AND r.attempts >= 3)
+        OR (r.status = 'processing' AND (r.processing_started_at IS NULL OR r.processing_started_at < UTC_TIMESTAMP() - INTERVAL 10 MINUTE)))";
+
+    /** Generate, save and tell the student. The caller has already checked that this run is allowed. Null = busy. */
+    public function run(array $r): ?bool
+    {
+        $id = (int) $r['id'];
+        $claimed = Database::execute("UPDATE cv_revamps SET status = 'processing', processing_started_at = UTC_TIMESTAMP(), attempts = LEAST(attempts + 1, 255), error_message = NULL
+            WHERE id = ? AND (status IN ('paid','failed') OR (status = 'processing' AND (processing_started_at IS NULL OR processing_started_at < UTC_TIMESTAMP() - INTERVAL 10 MINUTE)))", [$id]);
+        if ($claimed < 1) { return null; }
+        @set_time_limit(200); @ignore_user_abort(true);
+        try {
+            $cv = $this->generate($r);
+        } catch (\Throwable $e) {
+            error_log('CV revamp failed (#' . $id . '): ' . $e->getMessage());
+            Database::execute("UPDATE cv_revamps SET status = 'failed', error_message = ? WHERE id = ?", [mb_substr($e->getMessage(), 0, 300), $id]); // shown to admins only
+            return false;
+        }
+        Database::execute("UPDATE cv_revamps SET status = 'ready', result_json = ?, completed_at = UTC_TIMESTAMP(), cv_stored_name = NULL WHERE id = ?", [json_encode($cv, JSON_UNESCAPED_UNICODE), $id]);
+        Database::execute("UPDATE service_orders SET status = 'completed' WHERE id = ?", [(int) $r['order_id']]);
+        (new PrivateUploadService())->delete('cv_revamp', (string) $r['cv_stored_name']); // we no longer need the original upload
+        (new NotificationService())->toStudent((int) $r['user_id'], 'service_ready', 'Your revamped CV is ready', 'Your CV for "' . $r['job_title'] . '" is ready to view and download.', 'cv_revamp', $id, '/student/tools/cv-revamp/' . $id);
+        return true;
+    }
+
+    /** Email the admins who handle paid services. */
+    public function alertAdmins(array $r): void
+    {
+        try {
+            $mail = new MailService();
+            foreach (Database::all("SELECT email, first_name FROM admin_users WHERE account_status = 'active' AND admin_role IN ('super_admin','admin','finance_manager')") as $a) {
+                $mail->queue(null, $a['email'], 'admin-alert', 'A paid CV revamp needs your help', ['name' => $a['first_name'],
+                    'message' => 'CV revamp #' . (int) $r['id'] . ' ("' . $r['job_title'] . '") failed on the student\'s last attempt. The student has paid. Please retry it.',
+                    'link' => url('/admin/cv-revamps')]);
+            }
+        } catch (\Throwable $e) { error_log('Admin CV alert not queued: ' . $e->getMessage()); }
+    }
+
     private const SYSTEM = <<<'TXT'
 You are a senior CV writer. Rewrite and reformat the candidate's CV so it reads professionally and fits the target job description.
 

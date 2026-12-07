@@ -56,6 +56,7 @@ final class Router
                 (new $mw())->handle($this->request);
             }
             [$class, $fn] = $route['action'];
+            if ($method === 'GET') { \App\Services\PageViewService::track($path); }
             (new $class($this->request))->$fn(...$params);
             return;
         }

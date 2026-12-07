@@ -95,6 +95,7 @@ class CourseController extends BaseAdminController
             ],
             'actions' => function ($r) {
                 $a = [['label' => 'Edit', 'icon' => 'edit', 'primary' => true, 'url' => url('/admin/courses/' . $r['id'] . '/edit')]];
+                $a[] = ['label' => 'Students', 'icon' => 'view', 'primary' => true, 'url' => url('/admin/courses/' . $r['id'] . '/students')];
                 if ($r['delivery_mode'] !== 'live') { $a[] = ['label' => 'Curriculum', 'icon' => 'curriculum', 'primary' => true, 'url' => url('/admin/courses/' . $r['id'] . '/curriculum')]; }
                 if ($r['status'] === 'published') {
                     $a[] = ['label' => 'View on site', 'icon' => 'view', 'url' => url('/courses/' . $r['slug'])];
