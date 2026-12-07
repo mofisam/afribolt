@@ -4,12 +4,13 @@ namespace App\Controllers\Public;
 use App\Core\{Controller, Session};
 use App\Models\Enquiry;
 use App\Services\PrivateUploadService;
+use App\Services\Seo;
 
 class ContactController extends Controller
 {
     public function show(): void
     {
-        $this->view('public/contact', ['title' => 'Contact us', 'type' => $this->request->query('type', 'general')]);
+        $this->view('public/contact', ['title' => 'Contact us', 'seo' => ['description' => 'Questions about a course, a certificate, a job or a career consultation? Send AfriBolt a message and our team will reply by email.'], 'type' => $this->request->query('type', 'general')]);
     }
 
     public function submit(): void

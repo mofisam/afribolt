@@ -1,0 +1,113 @@
+/* AfriBolt polish: a calmer, more modern look layered on top of app.css (loaded last).
+   Applies to the public site, student, employer and sign-in pages (body.site-ui). The admin area is untouched. */
+:root {
+  --radius: .75rem; --radius-lg: 1rem; --line: #e4ebf2;
+  --shadow-sm: 0 1px 2px rgba(10,37,64,.05), 0 6px 16px -8px rgba(10,37,64,.12);
+  --shadow-md: 0 2px 4px rgba(10,37,64,.05), 0 22px 38px -18px rgba(10,37,64,.32);
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- Typography ---------- */
+body.site-ui { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; line-height: 1.6; }
+.site-ui ::selection { background: rgba(27,140,203,.22); }
+.site-ui h1 { letter-spacing: -0.028em; }
+.site-ui h2 { letter-spacing: -0.02em; }
+.site-ui h1, .site-ui h2, .site-ui h3 { text-wrap: balance; }
+.site-ui p, .site-ui li { text-wrap: pretty; }
+.site-ui a { text-underline-offset: .18em; text-decoration-thickness: .08em; }
+
+/* ---------- Buttons ---------- */
+.site-ui .btn { min-height: 2.9rem; padding: .7rem 1.4rem; border-radius: .75rem; border-width: 1.5px; font-size: .98rem;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), background-color .15s, border-color .15s, color .15s; }
+.site-ui .btn:active:not([disabled]) { transform: translateY(0) scale(.985); }
+.site-ui .btn-primary { background-image: linear-gradient(180deg, #2f9fe1 0%, var(--bolt) 100%); box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 8px 18px -8px rgba(27,140,203,.75); }
+.site-ui .btn-primary:hover:not([disabled]) { background-image: linear-gradient(180deg, var(--bolt) 0%, var(--bolt-dark) 100%); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 14px 24px -10px rgba(27,140,203,.85); }
+.site-ui .btn-accent { background-image: linear-gradient(180deg, #ff8844 0%, var(--spark) 100%); box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 8px 18px -8px rgba(242,107,33,.8); }
+.site-ui .btn-accent:hover:not([disabled]) { background-image: linear-gradient(180deg, var(--spark) 0%, #d9570f 100%); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 14px 24px -10px rgba(242,107,33,.9); }
+.site-ui .btn-ghost { border-color: rgba(10,37,64,.28); }
+.site-ui .btn-ghost:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -12px rgba(10,37,64,.5); }
+.site-ui .btn[disabled] { box-shadow: none; }
+
+/* ---------- Forms ---------- */
+.site-ui .field { border: 1.5px solid #cfdae6; border-radius: .7rem; padding: .72rem .95rem; color: var(--ink); background-color: #fff;
+  transition: border-color .15s, box-shadow .15s; }
+.site-ui .field::placeholder { color: #8aa0b5; text-overflow: ellipsis; }
+.site-ui .field { min-width: 0; text-overflow: ellipsis; }
+.site-ui .field:hover { border-color: #a9bccf; }
+.site-ui .field:focus { border-color: var(--bolt); box-shadow: 0 0 0 4px rgba(27,140,203,.16); }
+.site-ui select.field { -webkit-appearance: none; appearance: none; padding-right: 2.4rem; background-repeat: no-repeat; background-position: right .9rem center; background-size: 1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A2540' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+.site-ui textarea.field { line-height: 1.55; resize: vertical; }
+.site-ui .label { color: var(--ink); font-size: .92rem; letter-spacing: .005em; }
+.site-ui input[type="checkbox"], .site-ui input[type="radio"] { accent-color: var(--bolt); width: 1.05rem; height: 1.05rem; }
+.site-ui input[type="file"].field { padding: .5rem .6rem; }
+.site-ui input[type="file"]::file-selector-button { margin-right: .85rem; padding: .45rem .95rem; border: 0; border-radius: .5rem; background: var(--tint); color: var(--bolt-dark); font-weight: 700; cursor: pointer; transition: background-color .15s; }
+.site-ui input[type="file"]::file-selector-button:hover { background: #d6ebf8; }
+
+/* ---------- Header and navigation ---------- */
+.site-ui .site-header { background: rgba(255,255,255,.82); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid rgba(10,37,64,.07); transition: box-shadow .25s, background-color .25s; }
+.site-ui .site-header.is-scrolled { background: rgba(255,255,255,.95); box-shadow: 0 10px 28px -16px rgba(10,37,64,.35); }
+.site-ui .nav-link { position: relative; border-bottom: 0; padding: .55rem .15rem; transition: color .15s; }
+.site-ui .nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; border-radius: 3px; background: var(--volt); transform: scaleX(0); transform-origin: left center; transition: transform .25s var(--ease); }
+.site-ui .nav-link:hover::after, .site-ui .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+.site-ui .nav-link[aria-current="page"] { border-bottom-color: transparent; color: var(--ink); }
+.site-ui .hamb { border-radius: .75rem; border-color: var(--line); box-shadow: var(--shadow-sm); }
+.site-ui .mmenu { border-radius: 0 0 1rem 1rem; }
+.site-ui .mnav-link { transition: color .15s, padding-left .15s var(--ease); }
+.site-ui .mnav-link:hover { padding-left: .35rem; color: var(--bolt-dark); }
+
+/* ---------- Hero sections (dark navy banners) ---------- */
+.site-ui section.bg-ink { position: relative; isolation: isolate; overflow: hidden;
+  background-image: radial-gradient(60rem 28rem at 88% -22%, rgba(27,140,203,.58), transparent 62%), radial-gradient(38rem 20rem at -8% 120%, rgba(242,107,33,.30), transparent 62%); }
+.site-ui section.bg-ink::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(70% 95% at 72% 0%, #000, transparent 75%); mask-image: radial-gradient(70% 95% at 72% 0%, #000, transparent 75%); }
+@keyframes afb-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.site-ui section.bg-ink h1 { animation: afb-rise .7s var(--ease) both; }
+.site-ui section.bg-ink h1 ~ p { animation: afb-rise .7s .08s var(--ease) both; }
+.site-ui section.bg-ink h1 ~ div, .site-ui section.bg-ink h1 ~ a { animation: afb-rise .7s .16s var(--ease) both; }
+
+/* Outline buttons on dark banners: a visible white outline */
+.site-ui section.bg-ink .btn.border-white { border-color: rgba(255,255,255,.75); }
+.site-ui section.bg-ink .btn.border-white:hover { border-color: #fff; }
+
+/* ---------- Cards ---------- */
+.site-ui .bg-white.border { border-color: var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.site-ui a.bg-white.border { transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .2s; }
+.site-ui a.bg-white.border:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #cfdae6; }
+.site-ui .ccard { border-radius: var(--radius-lg); border-color: var(--line); box-shadow: var(--shadow-sm); transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .2s; }
+.site-ui .ccard:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #cfdae6; }
+.site-ui .ccard-img img { transition: transform .6s var(--ease); }
+.site-ui .ccard:hover .ccard-img img { transform: scale(1.05); }
+.site-ui .ccard-body { padding: 1rem 1.05rem 1.15rem; gap: .35rem; }
+.site-ui .ccard-title { font-family: Raleway, system-ui, sans-serif; font-size: 1.03rem; }
+.site-ui .price { font-family: Raleway, system-ui, sans-serif; font-size: 1.12rem; }
+.site-ui .tag { border-radius: 999px; padding: .15rem .65rem; }
+.site-ui .jcard { border-radius: var(--radius-lg); border-color: var(--line); box-shadow: var(--shadow-sm); padding: 1.15rem 1.3rem; transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .2s; }
+.site-ui .jcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: #cfdae6; }
+.site-ui .catchips a { border-color: var(--line); box-shadow: var(--shadow-sm); transition: border-color .15s, color .15s, transform .2s var(--ease); }
+.site-ui .catchips a:hover { border-color: var(--bolt); color: var(--bolt-dark); transform: translateY(-1px); }
+.site-ui .catchips a[aria-current="true"] { background-image: linear-gradient(180deg, #123659, var(--ink)); border-color: var(--ink); color: #fff; }
+.site-ui .badge { letter-spacing: .01em; padding: .2rem .7rem; }
+
+/* ---------- FAQ, sign-in card ---------- */
+.site-ui .faq details { border-color: var(--line); border-radius: .9rem; box-shadow: var(--shadow-sm); transition: border-color .2s, box-shadow .2s; }
+.site-ui .faq details[open] { border-color: var(--bolt); box-shadow: var(--shadow-md); }
+.site-ui .faq summary:hover { color: var(--bolt-dark); }
+.site-ui .auth-card.boxed { border-radius: 1.1rem; border-color: var(--line); box-shadow: var(--shadow-md); }
+.site-ui .auth-shell { background: radial-gradient(60rem 30rem at 90% -10%, #d9eefb, transparent 60%), var(--tint); }
+
+/* ---------- Footer ---------- */
+.site-ui .site-footer { position: relative; background-image: linear-gradient(180deg, #0d2d4f 0%, var(--ink) 100%); }
+.site-ui .site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--bolt), var(--spark) 60%, var(--volt)); }
+.site-ui .site-footer a { text-decoration: none; color: #cbd5e1; transition: color .15s; }
+.site-ui .site-footer a:hover { color: #fff; text-decoration: underline; }
+
+/* ---------- Student mobile tab bar ---------- */
+.site-ui .btabs { -webkit-backdrop-filter: saturate(1.5) blur(12px); backdrop-filter: saturate(1.5) blur(12px); background: rgba(255,255,255,.92); box-shadow: 0 -8px 24px -18px rgba(10,37,64,.4); }
+
+/* ---------- Respect people who prefer less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .site-ui *, .site-ui *::before, .site-ui *::after { animation: none !important; transition: none !important; }
+  .site-ui a.bg-white.border:hover, .site-ui .ccard:hover, .site-ui .jcard:hover, .site-ui .btn:hover { transform: none !important; }
+}

@@ -7,8 +7,8 @@ $cur = fn(string $href) => $path === $href || str_starts_with($path, $href . '/'
 ?>
 <!doctype html>
 <html lang="en">
-<head><?= View::partial('partials/head', ['title' => $title ?? '']) ?></head>
-<body class="bg-white antialiased">
+<head><?= View::partial('partials/head', ['title' => $title ?? '', 'seo' => $seo ?? []]) ?></head>
+<body class="bg-white antialiased site-ui">
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-3 focus:bg-volt focus:z-50">Skip to content</a>
 <header class="site-header">
   <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
@@ -71,6 +71,7 @@ $cur = fn(string $href) => $path === $href || str_starts_with($path, $href . '/'
   <p class="text-center text-sm text-slate-400 pb-6">&copy; <?= gmdate('Y') ?> AfriBolt Technologies. All rights reserved.</p>
 </footer>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<script src="<?= e(asset('js/site.js')) ?>" defer></script>
 <script src="<?= e(asset('js/countdown.js')) ?>" defer></script>
 </body>
 </html>

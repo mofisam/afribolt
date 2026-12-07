@@ -6,8 +6,8 @@ $active = fn(string $href) => $href === '/employer' ? $path === '/employer' : st
 ?>
 <!doctype html>
 <html lang="en">
-<head><?= App\Core\View::partial('partials/head', ['title' => ($title ?? '') . ' | Employer']) ?></head>
-<body class="bg-slate-50 min-h-screen">
+<head><?= App\Core\View::partial('partials/head', ['title' => ($title ?? '') . ' | Employer', 'seo' => ['robots' => 'noindex,nofollow']]) ?></head>
+<body class="bg-slate-50 min-h-screen site-ui">
 <header class="bg-white border-b border-slate-200">
   <div class="max-w-5xl mx-auto px-4 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
     <a href="<?= e(url('/employer')) ?>" class="flex items-center gap-2"><?= App\Core\View::partial('partials/logo', ['width' => 130]) ?><span class="text-xs font-bold uppercase tracking-wide text-slate-500">Employers</span></a>

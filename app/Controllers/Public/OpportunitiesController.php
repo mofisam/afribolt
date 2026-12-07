@@ -4,6 +4,7 @@ namespace App\Controllers\Public;
 use App\Core\{Auth, Controller, Database, Session};
 use App\Models\CareerLaunchRegistration;
 use App\Services\{CareerLaunchPricing, CareerLaunchService};
+use App\Services\Seo;
 
 /** Career Launch programme page. Joining requires a student account; name, email and phone come from it. */
 class OpportunitiesController extends Controller
@@ -13,7 +14,7 @@ class OpportunitiesController extends Controller
         $student = Auth::user('student');
         $pricing = CareerLaunchPricing::current();
         $this->view('public/opportunities', [
-            'title' => 'Career Launch', 'pricing' => $pricing, 'seatsLeft' => $pricing['seats_left'], 'seatsTotal' => $pricing['seats'],
+            'title' => 'Career Launch: learn it, build it, get hired', 'seo' => ['description' => 'A six-stage path from a free account to a job-ready CV: course, live projects, mentor-led accelerator, mock interviews and an AfriBolt reference.'], 'pricing' => $pricing, 'seatsLeft' => $pricing['seats_left'], 'seatsTotal' => $pricing['seats'],
             'payOnline' => CareerLaunchService::paystackReady(),
             'student' => $student, 'registration' => $student ? CareerLaunchService::forUser((int) $student['id']) : null,
         ]);

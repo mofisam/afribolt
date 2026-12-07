@@ -4,6 +4,7 @@ namespace App\Controllers\Public;
 use App\Core\{Auth, Controller};
 use App\Models\{ClassSession, Cohort};
 use App\Services\RegistrationPolicyService;
+use App\Services\Seo;
 
 class CohortController extends Controller
 {
@@ -16,6 +17,7 @@ class CohortController extends Controller
 
         $this->view('public/cohorts/show', [
             'title'     => $cohort['cohort_name'],
+            'seo'       => ['description' => Seo::describe(($cohort['course_title'] ?? $cohort['cohort_name']) . ' live online class with AfriBolt. See dates, fees and how to register.')],
             'cohort'    => $cohort,
             'policy'    => $policy,
             'seatsLeft' => $cohort['capacity'] === null ? null : max(0, (int) $cohort['capacity'] - $seats),

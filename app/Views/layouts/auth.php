@@ -6,8 +6,8 @@ $wide = $path === '/register';
 ?>
 <!doctype html>
 <html lang="en">
-<head><?= View::partial('partials/head', ['title' => $title ?? '']) ?></head>
-<body>
+<head><?= View::partial('partials/head', ['title' => $title ?? '', 'seo' => ['robots' => 'noindex,nofollow']]) ?></head>
+<body class="site-ui">
 <div class="auth-shell <?= $split ? 'auth-split' : '' ?>">
   <?php if ($split): ?>
   <aside class="auth-brand" aria-hidden="false">

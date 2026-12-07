@@ -5,7 +5,7 @@ $active = fn(string $href) => $href === '/instructor' ? ($path === '/instructor'
 ?>
 <!doctype html>
 <html lang="en">
-<head><?= App\Core\View::partial('partials/head', ['title' => ($title ?? '') . ' | Instructor']) ?></head>
+<head><?= App\Core\View::partial('partials/head', ['title' => ($title ?? '') . ' | Instructor', 'seo' => ['robots' => 'noindex,nofollow']]) ?></head>
 <body class="bg-slate-50 min-h-screen">
 <header class="bg-white border-b border-slate-200">
   <div class="max-w-5xl mx-auto px-4 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">

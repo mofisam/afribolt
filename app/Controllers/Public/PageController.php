@@ -3,18 +3,20 @@ namespace App\Controllers\Public;
 
 use App\Core\Controller;
 use App\Models\PlatformSetting;
+use App\Services\Seo;
 
 class PageController extends Controller
 {
     private const UPDATED = '29 October 2026';
 
-    private function common(string $title): array
+    private function common(string $title, string $description = ''): array
     {
         $draft = (bool) config('app.legal_draft', true);
         $email = '';
         try { $email = (string) PlatformSetting::value('support_email', ''); } catch (\Throwable $e) {}
         return [
             'title'   => $title,
+            'seo'     => ['description' => $description ?: $title . ' for AfriBolt Technologies.'],
             'updated' => self::UPDATED,
             'draft'   => $draft,
             'contact' => $email ?: (string) config('mail.from_address', 'support@example.com'),
@@ -25,9 +27,9 @@ class PageController extends Controller
         ];
     }
 
-    public function privacy(): void { $this->view('public/pages/privacy', $this->common('Privacy policy')); }
-    public function terms(): void { $this->view('public/pages/terms', $this->common('Terms of use')); }
-    public function refund(): void { $this->view('public/pages/refund', $this->common('Refund & cancellation policy')); }
+    public function privacy(): void { $this->view('public/pages/privacy', $this->common('Privacy policy', 'How AfriBolt Technologies collects, uses and protects your personal information.')); }
+    public function terms(): void { $this->view('public/pages/terms', $this->common('Terms of use', 'The terms for using the AfriBolt website, courses, certificates and services.')); }
+    public function refund(): void { $this->view('public/pages/refund', $this->common('Refund & cancellation policy', 'When you can cancel or get a refund for AfriBolt courses, cohorts and services.')); }
 
     public function faq(): void
     {
@@ -81,6 +83,6 @@ class PageController extends Controller
                 ['How do I change my email address or delete my data?', '<a href="' . url('/contact') . '">Contact us</a> from the email on your account. Read how we handle your data in the <a href="' . url('/privacy') . '">privacy policy</a>.'],
             ],
         ];
-        $this->view('public/pages/faq', $this->common('Frequently asked questions') + ['faqs' => $faqs]);
+        $this->view('public/pages/faq', $this->common('Frequently asked questions', 'Answers to common questions about registering, self-paced courses, certificates, jobs and your account on AfriBolt.') + ['faqs' => $faqs, 'seo' => ['description' => 'Answers to common questions about registering, self-paced courses, certificates, jobs and your account on AfriBolt.', 'jsonld' => [Seo::faqPage($faqs), Seo::breadcrumbs([['Home', '/'], ['FAQ', '/faq']])]]]);
     }
 }

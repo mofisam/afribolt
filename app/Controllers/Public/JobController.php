@@ -4,6 +4,7 @@ namespace App\Controllers\Public;
 use App\Core\{Auth, Controller, Database, Session};
 use App\Models\Job;
 use App\Services\Jobs\{JobCleaner, JobRecommendationService};
+use App\Services\Seo;
 
 class JobController extends Controller
 {
@@ -22,7 +23,8 @@ class JobController extends Controller
         $page = min($page, $pages);
         $uid = Auth::id('student');
         $this->view('public/jobs/index', [
-            'title' => 'Jobs in Nigeria', 'jobs' => Job::search($f, self::PER_PAGE, ($page - 1) * self::PER_PAGE), 'f' => $f, 'total' => $total,
+            'title' => 'Jobs in Nigeria', 'seo' => ['description' => 'Browse ' . ($total > 0 ? $total . ' ' : '') . 'fresh job openings in Nigeria, checked for scams, with the courses to help you qualify. Apply on the employer\'s own page.',
+                'jsonld' => [Seo::breadcrumbs([['Home', '/'], ['Jobs', '/jobs']])]], 'jobs' => Job::search($f, self::PER_PAGE, ($page - 1) * self::PER_PAGE), 'f' => $f, 'total' => $total,
             'categories' => Job::categoryCounts(), 'states' => JobCleaner::STATES, 'pager' => ['page' => $page, 'pages' => $pages, 'total' => $total],
             'saved' => $uid ? array_map('intval', array_column(Database::all('SELECT job_id FROM saved_jobs WHERE user_id = ?', [$uid]), 'job_id')) : [],
         ]);
@@ -37,7 +39,11 @@ class JobController extends Controller
         $similar = Database::all("SELECT j.*, c.name AS category_name, c.slug AS category_slug FROM jobs j LEFT JOIN job_categories c ON c.id = j.category_id
             WHERE j.status = 'published' AND j.id <> ? AND j.category_id <=> ? AND (j.deadline_at IS NULL OR j.deadline_at > UTC_TIMESTAMP()) ORDER BY j.published_at DESC LIMIT 4", [(int) $job['id'], $job['category_id']]);
         $this->view('public/jobs/show', [
-            'title' => $job['title'] . ($job['company'] ? ' at ' . $job['company'] : ''), 'job' => $job, 'similar' => $similar,
+            'title' => $job['title'] . ($job['company'] ? ' at ' . $job['company'] : ''),
+            'seo' => ['type' => 'article', 'description' => Seo::describe(($job['company'] ? $job['company'] . ' is hiring: ' : '') . ($job['summary'] ?: $job['description'] ?? '')),
+                      'jsonld' => array_values(array_filter([!empty($job['employer_id']) ? Seo::jobPosting($job) : null,
+                                  Seo::breadcrumbs([['Home', '/'], ['Jobs', '/jobs'], [$job['title'], '/jobs/' . $job['slug']]])]))],
+            'job' => $job, 'similar' => $similar,
             'courses' => (new JobRecommendationService())->coursesForJob($job),
             'hasApplied' => ($uid && !empty($job['employer_id'])) ? (bool) Database::value('SELECT COUNT(*) FROM job_applications WHERE user_id = ? AND job_id = ?', [$uid, (int) $job['id']]) : false,
             'isSaved' => $uid ? (bool) Database::value('SELECT COUNT(*) FROM saved_jobs WHERE user_id = ? AND job_id = ?', [$uid, (int) $job['id']]) : false,

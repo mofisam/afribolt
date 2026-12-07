@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<?= App\Core\View::partial('partials/head', ['title' => ($title ?? '') . ' | Admin']) ?>
+<?= App\Core\View::partial('partials/head', ['title' => ($title ?? '') . ' | Admin', 'seo' => ['robots' => 'noindex,nofollow']]) ?>
 <script>try { if (localStorage.getItem('adm-collapsed') === '1') document.documentElement.classList.add('adm-collapsed'); } catch (e) {}</script>
 </head>
 <body class="bg-slate-100">

@@ -5,6 +5,8 @@ return [
     'debug'    => (bool) env('APP_DEBUG', false),
     'url'      => env('APP_URL', ''),
     'key'      => env('APP_KEY', ''),
+    // Paste the code from Google Search Console (HTML tag method) to verify the site.
+    'google_verification' => env('GOOGLE_SITE_VERIFICATION', ''),
     // Display timezone only. Storage and the PHP runtime are always UTC.
     // While true, policy pages show a "draft" banner and highlight terms the client must confirm.
     'legal_draft' => (bool) env('LEGAL_DRAFT', true),

@@ -16,7 +16,12 @@ function url(string $path = ''): string
     }
     return $base . '/' . ltrim($path, '/');
 }
-function asset(string $path): string { return url('assets/' . ltrim($path, '/')); }
+function asset(string $path): string
+{
+    $rel = 'assets/' . ltrim($path, '/');
+    $file = base_path('public/' . $rel);
+    return url($rel) . (is_file($file) ? '?v=' . filemtime($file) : ''); // new file version = new address, so long caching is safe
+}
 function csrf_field(): string { return Csrf::field(); }
 function csrf_token(): string { return Csrf::token(); }
 function old(string $key, mixed $default = ''): mixed { return Session::old($key, $default); }

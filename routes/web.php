@@ -1,9 +1,11 @@
 <?php
 /** Public + auth routes. $router is provided by App::run(). */
-use App\Controllers\Public\{JobController, HomeController, AboutController, CourseController, CohortController, OpportunitiesController, ContactController, PageController, TestimonialController, ReferenceVerifyController};
+use App\Controllers\Public\{JobController, HomeController, AboutController, CourseController, CohortController, OpportunitiesController, ContactController, PageController, TestimonialController, ReferenceVerifyController, SeoController};
 use App\Controllers\Auth\{LoginController, RegisterController, VerifyEmailController, PasswordResetController};
 use App\Middleware\GuestOnly;
 
+$router->get('/sitemap.xml', [SeoController::class, 'sitemap']);
+$router->get('/robots.txt', [SeoController::class, 'robots']);
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/about', [AboutController::class, 'index']);
 $router->get('/courses', [CourseController::class, 'index']);

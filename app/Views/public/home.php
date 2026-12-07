@@ -6,7 +6,7 @@
       <p class="mt-5 text-lg text-slate-200 max-w-xl">Start any course today, learn on your phone or laptop, and earn a certificate when you finish. Then find real jobs in Nigeria that match the skills you've built.</p>
       <form action="<?= e(url('/courses')) ?>" method="get" role="search" class="mt-7 flex max-w-xl gap-2 bg-white rounded-lg p-2">
         <label class="sr-only" for="hq">What do you want to learn?</label>
-        <input id="hq" class="field !border-0 !shadow-none" type="search" name="q" placeholder="What do you want to learn?">
+        <input id="hq" class="field !border-0 !shadow-none" type="search" name="q" placeholder="Search courses">
         <button class="btn btn-accent shrink-0" type="submit">Search</button>
       </form>
       <div class="mt-5 flex flex-wrap gap-3">

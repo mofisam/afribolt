@@ -7,7 +7,7 @@ use App\Models\Employer;
 /** Company sign-up and login. A company can log in straight away, but cannot post jobs until an admin verifies it. */
 class AuthController extends Controller
 {
-    public function landing(): void { $this->view('public/employers', ['title' => 'Hire with Afribolt']); }
+    public function landing(): void { $this->view('public/employers', ['title' => 'Hire with Afribolt', 'seo' => ['description' => 'Post your vacancies for free and receive applications from AfriBolt students learning job-ready skills. Register your company and get verified.']]); }
 
     public function showLogin(): void
     {

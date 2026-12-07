@@ -4,6 +4,7 @@ namespace App\Controllers\Public;
 use App\Core\{Auth, Controller, Database, Session};
 use App\Models\{Cohort, Course};
 use App\Services\{CourseAccessService, LearningService, VideoService};
+use App\Services\Seo;
 
 class CourseController extends Controller
 {
@@ -21,7 +22,9 @@ class CourseController extends Controller
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min($page, $pages);
         $this->view('public/courses/index', [
-            'title' => isset($f['q']) ? 'Results for "' . $f['q'] . '"' : 'Courses',
+            'title' => isset($f['q']) ? 'Results for "' . $f['q'] . '"' : 'Online courses',
+            'seo' => ['description' => 'Browse ' . ($total > 0 ? $total . ' ' : '') . 'online courses from AfriBolt. Learn at your own pace or join live classes, earn certificates and build skills employers want.',
+                      'jsonld' => [Seo::breadcrumbs([['Home', '/'], ['Courses', '/courses']])]],
             'courses' => Course::search($f, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
             'categories' => Course::categoryCounts(), 'f' => $f, 'total' => $total,
             'pager' => ['page' => $page, 'pages' => $pages, 'total' => $total],
@@ -47,7 +50,9 @@ class CourseController extends Controller
 
         $preview = $course['preview_video_url'] ? VideoService::parse($course['preview_video_url']) : null;
         $this->view('public/courses/show', [
-            'title' => $course['title'], 'course' => $course, 'curriculum' => $curriculum, 'source' => $source, 'progress' => $progress,
+            'title' => $course['title'], 'course' => $course,
+            'seo' => ['description' => Seo::describe($course['short_description'] ?: $course['description'] ?? ''), 'image' => !empty($course['thumbnail_url']) ? asset($course['thumbnail_url']) : null,
+                      'jsonld' => [Seo::course($course), Seo::breadcrumbs([['Home', '/'], ['Courses', '/courses'], [$course['title'], '/courses/' . $course['slug']]])]], 'curriculum' => $curriculum, 'source' => $source, 'progress' => $progress,
             'cohorts' => in_array($course['delivery_mode'], ['live', 'both'], true) ? Cohort::publicList((int) $course['id']) : [],
             'dist' => $dist, 'reviews' => $reviews, 'selfPaced' => $selfPaced,
             'previewEmbed' => $preview ? VideoService::embedUrl($preview) : null, 'previewFile' => $preview && $preview['provider'] === 'file',
@@ -62,7 +67,7 @@ class CourseController extends Controller
         $lesson = Database::one("SELECT * FROM lessons WHERE id = ? AND course_id = ? AND status = 'published' AND is_preview = 1", [(int) $lessonId, (int) $course['id']]) ?? $this->abort(404);
         $video = ($lesson['lesson_type'] === 'video' && $lesson['video_url']) ? VideoService::parse($lesson['video_url']) : null;
         $this->view('public/courses/preview', [
-            'title' => $lesson['title'] . ' (preview)', 'course' => $course, 'lesson' => $lesson,
+            'title' => $lesson['title'] . ' (preview)', 'seo' => ['robots' => 'noindex,follow'], 'course' => $course, 'lesson' => $lesson,
             'embed' => $video ? VideoService::embedUrl($video) : null, 'isFile' => $video && $video['provider'] === 'file',
         ]);
     }

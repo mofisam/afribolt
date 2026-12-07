@@ -7,6 +7,7 @@ $pre = trim(preg_match('/<!--preheader:(.*?)-->/s', $content, $pm) ? $pm[1] : ($
 $content = preg_replace('/<!--preheader:.*?-->/s', '', $content);
 $site = rtrim((string) url('/'), '/');
 $to = trim((string) ($recipient ?? ''));
+$logo = \App\Services\Seo::absolute(asset('img/logo-email.png')); // must be a full https address so mail apps can load it (set APP_URL)
 ?>
 <!doctype html>
 <html lang="en">
@@ -31,8 +32,8 @@ $to = trim((string) ($recipient ?? ''));
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all"><?= e($pre) ?>&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EAF5FC"><tr><td align="center" style="padding:24px 12px">
   <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:10px;overflow:hidden">
-    <tr><td class="px" style="background:#0A2540;padding:22px 32px">
-      <a href="<?= e($site) ?>" style="text-decoration:none;font-size:26px;font-weight:bold;letter-spacing:-0.5px;color:#ffffff">Afri<span style="color:#FFC800">bolt</span></a>
+    <tr><td class="px" style="background:#ffffff;padding:24px 32px 20px">
+      <a href="<?= e($site) ?>/" style="text-decoration:none;border:0"><img src="<?= e($logo) ?>" width="170" alt="AfriBolt Technologies" style="display:block;border:0;outline:none;text-decoration:none;width:170px;max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#0A2540"></a>
     </td></tr>
     <tr><td style="height:4px;line-height:4px;font-size:0;background:#F26B21">&nbsp;</td></tr>
     <tr><td class="px" style="padding:32px;font-size:16px;line-height:1.65;color:#0A2540"><?= $content ?></td></tr>

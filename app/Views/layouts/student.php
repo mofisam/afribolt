@@ -16,8 +16,8 @@ $cur = fn(string $href) => $path === $href || ($href !== '/courses' && str_start
 ?>
 <!doctype html>
 <html lang="en">
-<head><?= View::partial('partials/head', ['title' => $title ?? '']) ?></head>
-<body class="bg-slate-50 min-h-screen pb-24 md:pb-0">
+<head><?= View::partial('partials/head', ['title' => $title ?? '', 'seo' => ['robots' => 'noindex,nofollow']]) ?></head>
+<body class="bg-slate-50 min-h-screen pb-24 md:pb-0 site-ui">
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-3 focus:bg-volt focus:z-50">Skip to content</a>
 <header class="site-header">
   <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
@@ -48,6 +48,7 @@ $cur = fn(string $href) => $path === $href || ($href !== '/courses' && str_start
   <?php endforeach; ?>
 </nav>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<script src="<?= e(asset('js/site.js')) ?>" defer></script>
 <script src="<?= e(asset('js/countdown.js')) ?>" defer></script>
 <script src="<?= e(asset('js/join-class.js')) ?>" defer></script>
 </body>
